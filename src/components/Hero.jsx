@@ -5,22 +5,35 @@ import Countdown from './Countdown.jsx';
 export default function Hero() {
   return (
     <section id="top" className="relative flex min-h-svh flex-col overflow-hidden">
-      {/* Fond : lueurs radiales animées */}
-      <div className="hero-glow absolute inset-0" aria-hidden="true" />
-      <div className="hero-grain absolute inset-0" aria-hidden="true" />
+      {/* Image de fond */}
+      <img
+        src={HERO.image}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full object-cover"
+        fetchPriority="high"
+      />
+      {/* Voile clair pour la lisibilité */}
       <div
-        className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-night to-transparent"
+        className="absolute inset-0 bg-gradient-to-b from-paper/90 via-paper/70 to-paper"
         aria-hidden="true"
       />
+      {/* Lueurs radiales animées */}
+      <div className="hero-glow absolute inset-0" aria-hidden="true" />
+      <div className="hero-grain absolute inset-0" aria-hidden="true" />
 
       <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 pb-16 pt-28 text-center sm:px-8">
-        <p className="reveal is-visible inline-flex items-center gap-2 rounded-full border border-red/40 bg-red/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-cream/90 sm:text-sm">
+        <p className="reveal is-visible inline-flex items-center gap-2 rounded-full border border-red/40 bg-red/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-ink/90 sm:text-sm">
           <span className="h-1.5 w-1.5 rounded-full bg-red" aria-hidden="true" />
           {HERO.badge}
+          <span className="ml-1 inline-flex items-center gap-1.5 normal-case tracking-normal">
+            <span className="h-1.5 w-1.5 rounded-full bg-pine" aria-hidden="true" />
+            Réveillon
+          </span>
         </p>
 
         <h1 className="mt-6 font-extrabold leading-[0.95] tracking-tight">
-          <span className="block text-[clamp(3.2rem,14vw,7.5rem)] text-cream">
+          <span className="block text-[clamp(3.2rem,14vw,7.5rem)] text-ink">
             {HERO.title}
           </span>
           <span className="block bg-gradient-to-r from-red via-[#e0314a] to-bordeaux bg-clip-text text-[clamp(2.6rem,11vw,6rem)] text-transparent">
@@ -28,7 +41,7 @@ export default function Hero() {
           </span>
         </h1>
 
-        <p className="mt-6 max-w-xl text-base leading-relaxed text-cream/65 sm:text-lg">
+        <p className="mt-6 max-w-xl text-base leading-relaxed text-ink/65 sm:text-lg">
           {HERO.tagline}
         </p>
 
@@ -36,11 +49,11 @@ export default function Hero() {
         <dl className="mt-10 grid w-full max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {HERO.infos.map((info) => (
             <div key={info.label} className="card px-4 py-4 text-left">
-              <dt className="flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-cream/45">
+              <dt className="flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-ink/45">
                 <Icon name={info.icon} size={14} className="text-red" />
                 {info.label}
               </dt>
-              <dd className="mt-1.5 text-sm font-bold leading-snug text-cream sm:text-base">
+              <dd className="mt-1.5 text-sm font-bold leading-snug text-ink sm:text-base">
                 {info.value}
               </dd>
             </div>

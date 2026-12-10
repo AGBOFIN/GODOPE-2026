@@ -17,10 +17,10 @@ function Item({ q, a, index }) {
           onClick={() => setOpen((v) => !v)}
           className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
         >
-          <span className="text-base font-bold text-cream sm:text-lg">{q}</span>
+          <span className="text-base font-bold text-ink sm:text-lg">{q}</span>
           <span
             className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-all duration-300 ${
-              open ? 'rotate-45 border-red bg-red/15 text-red' : 'border-line text-cream/60'
+              open ? 'rotate-45 border-red bg-red/15 text-red' : 'border-line text-ink/60'
             }`}
             aria-hidden="true"
           >
@@ -30,7 +30,7 @@ function Item({ q, a, index }) {
       </h3>
       <div id={`${id}-panel`} role="region" aria-labelledby={`${id}-btn`} className={`faq-panel ${open ? 'open' : ''}`}>
         <div>
-          <p className="px-6 pb-6 text-sm leading-relaxed text-cream/60">{a}</p>
+          <p className="px-6 pb-6 text-sm leading-relaxed text-ink/60">{a}</p>
         </div>
       </div>
     </div>

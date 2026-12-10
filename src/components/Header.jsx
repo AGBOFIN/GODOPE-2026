@@ -23,17 +23,17 @@ export default function Header() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled || open ? 'bg-night/80 backdrop-blur-xl border-b border-line' : 'bg-transparent'
+        scrolled || open ? 'bg-paper/80 backdrop-blur-xl border-b border-line' : 'bg-transparent'
       }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <a href="#top" className="flex items-center gap-3" aria-label="GODOPÉ 2026 — retour en haut">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-red font-extrabold text-cream text-xl shadow-[0_8px_24px_-8px_rgba(200,16,46,0.8)]">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-red font-extrabold text-ink text-xl shadow-[0_8px_24px_-8px_rgba(200,16,46,0.8)]">
             G
           </span>
           <span className="leading-tight">
-            <span className="block font-extrabold tracking-wide text-cream">GODOPÉ</span>
-            <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-cream/50">
+            <span className="block font-extrabold tracking-wide text-ink">GODOPÉ</span>
+            <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-ink/50">
               Réveillon 2026
             </span>
           </span>
@@ -44,7 +44,7 @@ export default function Header() {
             <a
               key={l.href}
               href={l.href}
-              className="text-sm font-medium text-cream/70 transition-colors hover:text-cream"
+              className="text-sm font-medium text-ink/70 transition-colors hover:text-ink"
             >
               {l.label}
             </a>
@@ -59,7 +59,7 @@ export default function Header() {
 
         <button
           type="button"
-          className="grid h-11 w-11 place-items-center rounded-xl border border-line text-cream md:hidden"
+          className="grid h-11 w-11 place-items-center rounded-xl border border-line text-ink md:hidden"
           aria-expanded={open}
           aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
           onClick={() => setOpen((v) => !v)}
@@ -70,7 +70,7 @@ export default function Header() {
 
       {open && (
         <nav
-          className="border-t border-line bg-night/95 px-5 pb-6 pt-3 backdrop-blur-xl md:hidden"
+          className="border-t border-line bg-paper/95 px-5 pb-6 pt-3 backdrop-blur-xl md:hidden"
           aria-label="Navigation mobile"
         >
           {NAV_LINKS.map((l) => (
@@ -78,7 +78,7 @@ export default function Header() {
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
-              className="block rounded-xl px-3 py-3.5 text-base font-semibold text-cream/85 hover:bg-white/5"
+              className="block rounded-xl px-3 py-3.5 text-base font-semibold text-ink/85 hover:bg-ink/5"
             >
               {l.label}
             </a>
@@ -90,7 +90,7 @@ export default function Header() {
           >
             Je m’inscris
           </a>
-          <p className="mt-4 text-xs text-cream/40">
+          <p className="mt-4 text-xs text-ink/40">
             {EVENT.dateLabel} · {EVENT.timeLabel} · {EVENT.venue}
           </p>
         </nav>

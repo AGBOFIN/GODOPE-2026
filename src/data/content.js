@@ -28,6 +28,7 @@ export const HERO = {
     { icon: 'clock', label: 'Ouverture', value: '22:00 GMT' },
     { icon: 'ticket', label: 'Entrée', value: 'Gratuite' },
   ],
+  image: '/img/hero.jpg',
   ctaPrimary: 'S’inscrire gratuitement',
   ctaSecondary: 'Mon espace',
 };
@@ -37,8 +38,8 @@ export const COUNTDOWN_DONE = 'C’est parti !';
 
 export const PROGRAMME = [
   { time: '22h00', title: 'Ouverture des portes', desc: 'Retrait de votre QR code et premiers verres sur la piste.', confirmed: true },
-  { time: '—', title: 'DJ sur la piste', desc: 'La nuit commence : sets DJ jusqu’au bout de la nuit.', confirmed: false },
-  { time: '—', title: 'Tombola', desc: 'Tentez votre chance tout au long de la soirée.', confirmed: false },
+  { time: '22h15', title: 'DJ sur la piste', desc: 'La nuit commence : sets DJ jusqu’au bout de la nuit.', confirmed: false },
+  { time: '23h00', title: 'Tombola', desc: 'Tentez votre chance tout au long de la soirée.', confirmed: false },
   {
     time: '23h20',
     title: 'Révélation de l’Ami mystère',
@@ -46,16 +47,16 @@ export const PROGRAMME = [
     confirmed: true,
     highlight: true,
   },
-  { time: '—', title: 'Finales babyfoot & PlayStation', desc: 'Les tournois s’achèvent en grande finale sur scène.', confirmed: false },
+  { time: '00h30', title: 'Finales babyfoot & PlayStation', desc: 'Les tournois s’achèvent en grande finale sur scène.', confirmed: false },
 ];
 
 export const STANDS = [
-  { icon: 'fork-knife', title: 'Restauration', desc: 'Des plats locaux et internationaux pour tenir jusqu’au bout de la nuit.' },
-  { icon: 'wine', title: 'Boissons', desc: 'Softs et boissons du bar tout au long de la soirée.' },
-  { icon: 'soccer-ball', title: 'Babyfoot', desc: 'Tournois amicaux — les finalistes montent sur scène.' },
-  { icon: 'game-controller', title: 'PlayStation', desc: 'Tournois ouverts aux inscrits, finale retransmise sur scène.' },
-  { icon: 'gift', title: 'Tombola', desc: 'Cadeaux à gagner — participez tout au long de la soirée.' },
-  { icon: 'camera', title: 'Photobooth', desc: 'Un coin photo pour immortaliser le Réveillon entre amis.' },
+  { icon: 'fork-knife', image: '/img/restauration.jpg', title: 'Restauration', desc: 'Des plats locaux et internationaux pour tenir jusqu’au bout de la nuit.' },
+  { icon: 'wine', image: '/img/boissons.jpg', title: 'Boissons', desc: 'Softs et boissons du bar tout au long de la soirée.' },
+  { icon: 'soccer-ball', image: '/img/babyfoot.jpg', title: 'Babyfoot', desc: 'Tournois amicaux — les finalistes montent sur scène.' },
+  { icon: 'game-controller', image: '/img/playstation.jpg', title: 'PlayStation', desc: 'Tournois ouverts aux inscrits, finale retransmise sur scène.' },
+  { icon: 'gift', image: '/img/tombola.jpg', title: 'Tombola', desc: 'Cadeaux à gagner — participez tout au long de la soirée.' },
+  { icon: 'camera', image: '/img/photobooth.jpg', title: 'Photobooth', desc: 'Un coin photo pour immortaliser le Réveillon entre amis.' },
 ];
 
 export const AMI = {
@@ -165,7 +166,7 @@ export const FAQ = [
 
 export const CONTACT = {
   label: 'Contacter l’organisation',
-  whatsappUrl: 'https://wa.me/22890000000',
+  whatsappUrl: 'https://wa.me/22897137971',
 };
 
 export const FOOTER = {

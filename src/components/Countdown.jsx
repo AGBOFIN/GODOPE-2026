@@ -23,7 +23,7 @@ export default function Countdown() {
 
   if (t.done) {
     return (
-      <p className="mt-8 inline-flex items-center gap-2 rounded-full border border-red/50 bg-red/15 px-5 py-2.5 font-bold text-cream">
+      <p className="mt-8 inline-flex items-center gap-2 rounded-full border border-red/50 bg-red/15 px-5 py-2.5 font-bold text-ink">
         <span className="relative flex h-2.5 w-2.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red opacity-75" />
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red" />
@@ -49,7 +49,7 @@ export default function Countdown() {
               <div className="card count-cell flex h-16 w-16 items-center justify-center text-3xl font-extrabold sm:h-20 sm:w-20 sm:text-4xl">
                 {String(c.v).padStart(2, '0')}
               </div>
-              <p className="mt-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-cream/50 sm:text-xs">
+              <p className="mt-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-ink/50 sm:text-xs">
                 {c.l}
               </p>
             </div>

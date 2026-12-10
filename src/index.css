@@ -1,12 +1,14 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-night: #0b0a10;
-  --color-night-2: #14121c;
-  --color-cream: #f5f1ec;
+  --color-paper: #fbf6f1;
+  --color-paper-2: #f4ece3;
+  --color-ink: #3a0d16;
+  --color-cream: #f7f1ea;
   --color-red: #c8102e;
   --color-bordeaux: #8f0f22;
-  --color-line: rgba(255, 255, 255, 0.08);
+  --color-pine: #1e7a4f;
+  --color-line: rgba(58, 13, 22, 0.14);
   --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   --radius-card: 24px;
 }
@@ -16,8 +18,8 @@ html {
 }
 
 body {
-  background-color: var(--color-night);
-  color: var(--color-cream);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -36,9 +38,10 @@ body {
 
 /* ---------- Cards ---------- */
 .card {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  background: linear-gradient(160deg, #ffffff, #fdf4ef);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
+  box-shadow: 0 1px 2px rgba(58, 13, 22, 0.04);
   transition:
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.35s ease,
@@ -46,20 +49,20 @@ body {
 }
 .card-hover:hover {
   transform: translateY(-6px);
-  border-color: rgba(200, 16, 46, 0.65);
+  border-color: rgba(200, 16, 46, 0.6);
   box-shadow: 0 24px 48px -24px rgba(200, 16, 46, 0.35);
 }
 
 /* ---------- Hero glow ---------- */
 .hero-glow {
   background:
-    radial-gradient(ellipse 60% 45% at 50% -5%, rgba(143, 15, 34, 0.55), transparent 70%),
-    radial-gradient(ellipse 45% 35% at 85% 20%, rgba(200, 16, 46, 0.28), transparent 70%),
-    radial-gradient(ellipse 40% 35% at 10% 30%, rgba(200, 16, 46, 0.16), transparent 70%);
+    radial-gradient(ellipse 60% 45% at 50% -5%, rgba(200, 16, 46, 0.16), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 85% 20%, rgba(143, 15, 34, 0.12), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 10% 30%, rgba(30, 122, 79, 0.08), transparent 70%);
   animation: glow-drift 12s ease-in-out infinite alternate;
 }
 @keyframes glow-drift {
-  0% { opacity: 0.85; transform: scale(1); }
+  0% { opacity: 0.8; transform: scale(1); }
   100% { opacity: 1; transform: scale(1.08); }
 }
 .hero-grain::after {
@@ -67,8 +70,8 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.5;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  opacity: 0.6;
+  background-image: radial-gradient(rgba(58, 13, 22, 0.05) 1px, transparent 1px);
   background-size: 3px 3px;
   mask-image: linear-gradient(to bottom, black, transparent 70%);
 }
@@ -87,7 +90,7 @@ body {
   transform: none;
 }
 
-/* ---------- Countdown flip feel ---------- */
+/* ---------- Countdown ---------- */
 .count-cell {
   font-variant-numeric: tabular-nums;
 }
@@ -96,7 +99,7 @@ body {
 .btn-primary {
   background: var(--color-red);
   color: var(--color-cream);
-  box-shadow: 0 12px 32px -12px rgba(200, 16, 46, 0.65);
+  box-shadow: 0 12px 32px -12px rgba(200, 16, 46, 0.55);
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease,
@@ -105,14 +108,14 @@ body {
 .btn-primary:hover {
   background: #d81a36;
   transform: translateY(-2px);
-  box-shadow: 0 18px 40px -12px rgba(200, 16, 46, 0.8);
+  box-shadow: 0 18px 40px -12px rgba(200, 16, 46, 0.7);
 }
 .btn-primary:active {
   transform: translateY(0);
 }
 .btn-ghost {
   border: 1px solid var(--color-line);
-  color: var(--color-cream);
+  color: var(--color-ink);
   transition:
     border-color 0.25s ease,
     background-color 0.25s ease,
@@ -127,41 +130,41 @@ body {
 /* ---------- Form ---------- */
 .field {
   width: 100%;
-  background: rgba(255, 255, 255, 0.04);
+  background: #ffffff;
   border: 1px solid var(--color-line);
   border-radius: 14px;
   padding: 0.8rem 1rem;
-  color: var(--color-cream);
+  color: var(--color-ink);
   font-size: 1rem;
   transition:
     border-color 0.2s ease,
     background-color 0.2s ease;
 }
 .field::placeholder {
-  color: rgba(245, 241, 236, 0.35);
+  color: rgba(58, 13, 22, 0.35);
 }
 .field:hover {
-  border-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(58, 13, 22, 0.3);
 }
 .field:focus {
   outline: none;
   border-color: var(--color-red);
-  background: rgba(200, 16, 46, 0.06);
+  background: rgba(200, 16, 46, 0.04);
 }
 .field[aria-invalid='true'] {
   border-color: var(--color-red);
 }
 select.field option {
-  background: var(--color-night-2);
-  color: var(--color-cream);
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 .field-error {
-  color: #ff8a9b;
+  color: #b00a24;
   font-size: 0.8rem;
   margin-top: 0.35rem;
 }
 .field-hint {
-  color: rgba(245, 241, 236, 0.45);
+  color: rgba(58, 13, 22, 0.5);
   font-size: 0.8rem;
   margin-top: 0.35rem;
 }
@@ -177,7 +180,7 @@ select.field option {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--color-night);
+  background: var(--color-paper);
   border: 1px solid var(--color-line);
   top: 50%;
   transform: translateY(-50%);

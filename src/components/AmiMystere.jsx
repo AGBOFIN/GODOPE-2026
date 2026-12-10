@@ -31,7 +31,7 @@ export default function AmiMystere() {
           <div className="max-w-xl">
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-red">Le jeu de la soirée</p>
             <h2 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">{AMI.title}</h2>
-            <p className="mt-4 text-cream/60">{AMI.intro}</p>
+            <p className="mt-4 text-ink/60">{AMI.intro}</p>
           </div>
           <GiftVisual />
         </div>
@@ -40,13 +40,13 @@ export default function AmiMystere() {
       <div className="mt-12 grid gap-5 lg:grid-cols-2">
         <Reveal>
           <article className="card h-full p-7">
-            <h3 className="flex items-center gap-3 text-xl font-bold text-cream">
+            <h3 className="flex items-center gap-3 text-xl font-bold text-ink">
               <Icon name="gift" size={22} className="text-red" weight="duotone" />
               {AMI.principleTitle}
             </h3>
             <ul className="mt-4 space-y-3">
               {AMI.principle.map((p) => (
-                <li key={p} className="flex gap-3 text-sm leading-relaxed text-cream/65">
+                <li key={p} className="flex gap-3 text-sm leading-relaxed text-ink/65">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red" aria-hidden="true" />
                   {p}
                 </li>
@@ -57,11 +57,11 @@ export default function AmiMystere() {
 
         <Reveal delay={120}>
           <article className="card h-full p-7">
-            <h3 className="text-xl font-bold text-cream">{AMI.rulesTitle}</h3>
+            <h3 className="text-xl font-bold text-ink">{AMI.rulesTitle}</h3>
             <ul className="mt-4 space-y-3">
               {AMI.rules.map((r) => (
-                <li key={r} className="flex gap-3 text-sm leading-relaxed text-cream/65">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cream/30" aria-hidden="true" />
+                <li key={r} className="flex gap-3 text-sm leading-relaxed text-ink/65">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ink/30" aria-hidden="true" />
                   {r}
                 </li>
               ))}
@@ -72,15 +72,15 @@ export default function AmiMystere() {
 
       {/* Calendrier */}
       <Reveal className="mt-12">
-        <h3 className="text-2xl font-bold text-cream">{AMI.calendarTitle}</h3>
+        <h3 className="text-2xl font-bold text-ink">{AMI.calendarTitle}</h3>
         <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {AMI.calendar.map((c) => (
             <li
               key={c.date}
               className={`card p-5 ${c.highlight ? 'border-red/60 bg-gradient-to-b from-red/15 to-transparent' : ''}`}
             >
-              <p className={`text-sm font-extrabold ${c.highlight ? 'text-red' : 'text-cream/80'}`}>{c.date}</p>
-              <p className="mt-1.5 text-sm leading-snug text-cream/60">{c.label}</p>
+              <p className={`text-sm font-extrabold ${c.highlight ? 'text-red' : 'text-ink/80'}`}>{c.date}</p>
+              <p className="mt-1.5 text-sm leading-snug text-ink/60">{c.label}</p>
             </li>
           ))}
         </ol>

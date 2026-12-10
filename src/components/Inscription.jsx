@@ -45,7 +45,7 @@ function validate(v) {
 function Field({ label, error, hint, children, htmlFor }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-bold text-cream/85">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-bold text-ink/85">
         {label}
       </label>
       {children}
@@ -99,11 +99,11 @@ export default function Inscription() {
             <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-red/15 text-red">
               <Check size={40} weight="bold" />
             </div>
-            <h2 className="mt-6 text-3xl font-extrabold text-cream">{FORM.successTitle}</h2>
-            <p className="mt-3 leading-relaxed text-cream/65">{FORM.successText}</p>
-            <p className="mt-2 text-sm text-cream/45">{FORM.successHint}</p>
+            <h2 className="mt-6 text-3xl font-extrabold text-ink">{FORM.successTitle}</h2>
+            <p className="mt-3 leading-relaxed text-ink/65">{FORM.successText}</p>
+            <p className="mt-2 text-sm text-ink/45">{FORM.successHint}</p>
             <div className="dashed-sep my-6" />
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-cream/40">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-ink/40">
               {EVENT.name} · {EVENT.dateLabel}
             </p>
           </div>
@@ -128,7 +128,7 @@ export default function Inscription() {
         <Reveal className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.24em] text-red">Places limitées</p>
           <h2 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">{FORM.title}</h2>
-          <p className="mx-auto mt-4 max-w-md text-cream/60">{FORM.subtitle}</p>
+          <p className="mx-auto mt-4 max-w-md text-ink/60">{FORM.subtitle}</p>
         </Reveal>
 
         <Reveal delay={100}>
@@ -174,15 +174,15 @@ export default function Inscription() {
 
             {/* Ami mystère */}
             <fieldset className="mt-8">
-              <legend className="text-sm font-bold text-cream/85">{FORM.fields.amiMystere.label}</legend>
+              <legend className="text-sm font-bold text-ink/85">{FORM.fields.amiMystere.label}</legend>
               <div className="mt-2 flex gap-3">
                 {FORM.fields.amiMystere.options.map((opt) => (
                   <label
                     key={opt}
                     className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border px-4 py-3.5 text-sm font-bold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-red has-[:focus-visible]:outline-offset-2 ${
                       values.amiMystere === opt
-                        ? 'border-red bg-red/15 text-cream'
-                        : 'border-line bg-white/[0.03] text-cream/60 hover:border-white/20'
+                        ? 'border-red bg-red/15 text-ink'
+                        : 'border-line bg-ink/[0.04] text-ink/60 hover:border-ink/20'
                     }`}
                   >
                     <input
@@ -202,10 +202,10 @@ export default function Inscription() {
 
             {values.amiMystere === 'Oui' && (
               <fieldset className="mt-6 rounded-2xl border border-red/25 bg-red/[0.06] p-5">
-                <legend className="px-2 text-sm font-bold text-cream/85">
+                <legend className="px-2 text-sm font-bold text-ink/85">
                   {FORM.fields.amiDetails.title}
                 </legend>
-                <p className="mb-4 text-xs text-cream/45">
+                <p className="mb-4 text-xs text-ink/45">
                   Ces indices seront publiés anonymement avant la révélation.
                 </p>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -215,7 +215,7 @@ export default function Inscription() {
                     ];
                     return (
                       <div key={k} className={k === 'amiGiftIdea' ? 'sm:col-span-2' : ''}>
-                        <label htmlFor={k} className="mb-1.5 block text-sm font-semibold text-cream/75">
+                        <label htmlFor={k} className="mb-1.5 block text-sm font-semibold text-ink/75">
                           {f.label}
                         </label>
                         <input id={k} className="field" placeholder={f.placeholder} value={values[k]} onChange={set(k)} />
@@ -229,13 +229,13 @@ export default function Inscription() {
 
             {/* Tournois */}
             <fieldset className="mt-8">
-              <legend className="text-sm font-bold text-cream/85">{FORM.fields.tournaments.title}</legend>
+              <legend className="text-sm font-bold text-ink/85">{FORM.fields.tournaments.title}</legend>
               <div className="mt-3 space-y-3">
                 {[
                   ['babyfoot', FORM.fields.tournaments.babyfoot],
                   ['playstation', FORM.fields.tournaments.playstation],
                 ].map(([k, label]) => (
-                  <label key={k} className="flex cursor-pointer items-center gap-3 text-sm font-medium text-cream/75">
+                  <label key={k} className="flex cursor-pointer items-center gap-3 text-sm font-medium text-ink/75">
                     <input
                       type="checkbox"
                       checked={values[k]}
@@ -250,7 +250,7 @@ export default function Inscription() {
 
             {/* Consentement */}
             <div className="mt-8">
-              <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-cream/70">
+              <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-ink/70">
                 <input
                   type="checkbox"
                   checked={values.consent}
@@ -267,7 +267,7 @@ export default function Inscription() {
             </div>
 
             {sendError && (
-              <p className="mt-5 rounded-xl border border-red/40 bg-red/10 px-4 py-3 text-sm text-cream" role="alert">
+              <p className="mt-5 rounded-xl border border-red/40 bg-red/10 px-4 py-3 text-sm text-ink" role="alert">
                 {sendError}
               </p>
             )}
@@ -279,7 +279,7 @@ export default function Inscription() {
             >
               {status === 'sending' ? FORM.submitting : FORM.submit}
             </button>
-            <p className="mt-4 text-center text-xs text-cream/40">
+            <p className="mt-4 text-center text-xs text-ink/40">
               {EVENT.dateLabel} · {EVENT.timeLabel} · {EVENT.venue} — {EVENT.entry}
             </p>
           </form>
