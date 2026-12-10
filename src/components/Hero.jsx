@@ -8,8 +8,12 @@ export default function Hero() {
   const [loaderVisible, setLoaderVisible] = useState(true);
   const [lettersVisible, setLettersVisible] = useState(false);
   const [percent, setPercent] = useState(0);
+  const [orbitLetters, setOrbitLetters] = useState([]);
   const targetYear = 2026;
-  const loaderRef = useRef(null);
+  const animationRef = useRef(null);
+
+  // Lettres GODOPÉ + accent (7 éléments)
+  const letters = ['G', 'O', 'D', 'O', 'P', 'E', '´'];
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -18,49 +22,109 @@ export default function Hero() {
       setLettersVisible(true);
       return;
     }
-    // Simulation de chargement 0 → 100%
-    const loadingDuration = 2000;
-    const loadingStart = performance.now();
-    const loadingStep = (now) => {
-      const elapsed = now - loadingStart;
-      const progress = Math.min(elapsed / loadingDuration, 1);
-      setPercent(Math.floor(progress * 100));
-      if (progress < 1) requestAnimationFrame(loadingStep);
-    };
-    requestAnimationFrame(loadingStep);
 
-    // Loader visible pendant 2 secondes
-    const loaderTimer = setTimeout(() => {
-      setLoaderVisible(false);
-      setLettersVisible(true);
-    }, loadingDuration);
+    // Initialise les positions orbitales
+    const orbitSymbols = letters.map((char, idx) => ({
+      char,
+      angle: (idx / letters.length) * Math.PI * 2,
+      x: 0,
+      y: 0,
+      rotation: 0,
+      scale: 1,
+    }));
+    setOrbitLetters(orbitSymbols);
 
-    // Compteur 2026
+    // Animation du loader circulaire + pourcentage
     const duration = 1800;
+    const startTime = performance.now();
+    const isDesktop = window.innerWidth >= 640;
+    const baseRadius = isDesktop ? 165 : 132;
+
+    function animateOrbit(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const easeProgress = 1 - Math.pow(1 - progress, 3);
+
+      setPercent(Math.round(easeProgress * 100));
+
+      const radius = baseRadius * (1 - easeProgress * 0.25);
+      const speedBoost = progress * Math.PI * 4.5;
+      const dynamicScale = 0.9 + Math.sin(progress * Math.PI) * 0.55;
+
+      setOrbitLetters((prev) =>
+        prev.map((node) => {
+          const currentAngle = node.angle + speedBoost;
+          const x = Math.cos(currentAngle) * radius;
+          const y = Math.sin(currentAngle) * radius;
+          return {
+            ...node,
+            x,
+            y,
+            rotation: currentAngle * 22,
+            scale: dynamicScale,
+          };
+        })
+      );
+
+      if (progress < 1) {
+        animationRef.current = requestAnimationFrame(animateOrbit);
+      } else {
+        // Fin du loader : transition vers le rassemblement
+        setLoaderVisible(false);
+        setTimeout(() => {
+          setLettersVisible(true);
+          // Lancer le compteur 2026
+          animateYearCounter();
+        }, 180);
+      }
+    }
+
+    animationRef.current = requestAnimationFrame(animateOrbit);
+
+    return () => {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+    };
+  }, []);
+
+  function animateYearCounter() {
+    const duration = 1450;
     const start = performance.now();
-    const step = (now) => {
+    function step(now) {
       const elapsed = now - start;
       const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
+      const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
       setYear(Math.floor(eased * targetYear));
       if (progress < 1) requestAnimationFrame(step);
-    };
+    }
     requestAnimationFrame(step);
-
-    return () => clearTimeout(loaderTimer);
-  }, [targetYear]);
-
-  // GODOPÉ décomposé : G, O, D, O, P, E, accent (7 éléments)
-  const letters = ['G', 'O', 'D', 'O', 'P', 'E', '´'];
+  }
 
   return (
     <section id="top" className="relative flex min-h-svh flex-col overflow-hidden">
-      {/* Loader en cercle style maquette */}
+      {/* Loader circulaire avec lettres orbitales */}
       {loaderVisible && (
         <div className="hero-loader">
           <div className="relative flex items-center justify-center">
             <div className="loader-ring" aria-hidden="true" />
             <div className="loader-g-logo">G</div>
+            {/* Lettres orbitales */}
+            <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+              {orbitLetters.map((node, i) => (
+                <span
+                  key={i}
+                  className="absolute font-display font-extrabold text-4xl sm:text-6xl text-burgundy select-none drop-shadow-sm"
+                  style={{
+                    transform: `translate(${node.x}px, ${node.y}px) rotate(${node.rotation}deg) scale(${node.scale})`,
+                  }}
+                >
+                  {node.char === '´' ? (
+                    <span className="text-crimson text-5xl sm:text-7xl">´</span>
+                  ) : (
+                    node.char
+                  )}
+                </span>
+              ))}
+            </div>
           </div>
           <p className="loader-percent">{percent}%</p>
           <p className="loader-status">Assemblage de GODOPÉ 2026...</p>
@@ -99,7 +163,6 @@ export default function Hero() {
             }`}
           >
             {letters.map((ch, i) => {
-              // Le dernier élément est l'accent du É
               if (i === 6) {
                 return (
                   <span key={i} className="e-accent-container">
