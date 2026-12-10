@@ -179,7 +179,7 @@ export default function Inscription() {
                 {FORM.fields.amiMystere.options.map((opt) => (
                   <label
                     key={opt}
-                    className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border px-4 py-3.5 text-sm font-bold transition-colors ${
+                    className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border px-4 py-3.5 text-sm font-bold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-red has-[:focus-visible]:outline-offset-2 ${
                       values.amiMystere === opt
                         ? 'border-red bg-red/15 text-cream'
                         : 'border-line bg-white/[0.03] text-cream/60 hover:border-white/20'

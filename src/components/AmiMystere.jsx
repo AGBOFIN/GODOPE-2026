@@ -1,5 +1,5 @@
 import { AMI } from '../data/content.js';
-import { Gift } from './icons.jsx';
+import { Icon } from './icons.jsx';
 import Reveal from './Reveal.jsx';
 
 function GiftVisual() {
@@ -41,7 +41,7 @@ export default function AmiMystere() {
         <Reveal>
           <article className="card h-full p-7">
             <h3 className="flex items-center gap-3 text-xl font-bold text-cream">
-              <Gift size={22} className="text-red" weight="duotone" />
+              <Icon name="gift" size={22} className="text-red" weight="duotone" />
               {AMI.principleTitle}
             </h3>
             <ul className="mt-4 space-y-3">
