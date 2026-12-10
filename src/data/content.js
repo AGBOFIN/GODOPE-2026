@@ -63,6 +63,7 @@ export const AMI = {
   title: 'L’Ami mystère',
   intro:
     'Un jeu pour toute la soirée : un membre du groupe est tiré au sort et dévoilé en grande pompe sur scène à 23h20.',
+  image: '/img/ami-mystere.jpg',
   principleTitle: 'Le principe',
   principle: [
     'Chaque inscrit dépose ses indices anonymes : couleur préférée, boisson favorite, musique, loisirs et idée de cadeau.',
