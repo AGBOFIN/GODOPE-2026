@@ -5,13 +5,24 @@ import { useEffect, useState } from 'react';
 
 export default function Hero() {
   const [year, setYear] = useState(0);
+  const [loaderVisible, setLoaderVisible] = useState(true);
+  const [lettersVisible, setLettersVisible] = useState(false);
   const targetYear = 2026;
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setYear(targetYear);
+      setLoaderVisible(false);
+      setLettersVisible(true);
       return;
     }
+    // Loader visible pendant 2 secondes
+    const loaderTimer = setTimeout(() => {
+      setLoaderVisible(false);
+      setLettersVisible(true);
+    }, 2000);
+
+    // Compteur 2026
     const duration = 1800;
     const start = performance.now();
     const step = (now) => {
@@ -22,10 +33,22 @@ export default function Hero() {
       if (progress < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
+
+    return () => clearTimeout(loaderTimer);
   }, [targetYear]);
+
+  // GODOPÉ décomposé en lettres (accent traité comme lettre distincte)
+  const letters = ['G', 'O', 'D', 'O', 'P', 'É'];
 
   return (
     <section id="top" className="relative flex min-h-svh flex-col overflow-hidden">
+      {/* Loader en cercle */}
+      {loaderVisible && (
+        <div className="hero-loader">
+          <div className="hero-loader-ring" aria-hidden="true" />
+        </div>
+      )}
+
       {/* Fond : lueurs radiales animées */}
       <div className="hero-glow absolute inset-0" aria-hidden="true" />
       <div className="hero-grain absolute inset-0" aria-hidden="true" />
@@ -41,8 +64,12 @@ export default function Hero() {
         </p>
 
         <h1 className="mt-6 font-extrabold leading-[0.95] tracking-tight">
-          <span className="block text-[clamp(3.2rem,14vw,7.5rem)] text-ink hero-letters">
-            {HERO.title.split('').map((ch, i) => (
+          <span
+            className={`block text-[clamp(3.2rem,14vw,7.5rem)] text-ink hero-letters ${
+              lettersVisible ? 'visible' : ''
+            }`}
+          >
+            {letters.map((ch, i) => (
               <span key={i}>{ch}</span>
             ))}
           </span>
