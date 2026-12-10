@@ -1,8 +1,29 @@
 import { HERO } from '../data/content.js';
 import { Icon, ArrowRight } from './icons.jsx';
 import Countdown from './Countdown.jsx';
+import { useEffect, useState } from 'react';
 
 export default function Hero() {
+  const [year, setYear] = useState(0);
+  const targetYear = 2026;
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setYear(targetYear);
+      return;
+    }
+    const duration = 1800;
+    const start = performance.now();
+    const step = (now) => {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setYear(Math.floor(eased * targetYear));
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [targetYear]);
+
   return (
     <section id="top" className="relative flex min-h-svh flex-col overflow-hidden">
       {/* Fond : lueurs radiales animées */}
@@ -23,10 +44,8 @@ export default function Hero() {
           <span className="block text-[clamp(3.2rem,14vw,7.5rem)] text-ink">
             {HERO.title}
           </span>
-          <span className="block bg-gradient-to-r from-red via-[#e0314a] to-bordeaux bg-clip-text text-[clamp(2.6rem,11vw,6rem)] text-transparent hero-year-anim">
-            {HERO.titleYear.split('').map((ch, i) => (
-              <span key={i}>{ch}</span>
-            ))}
+          <span className="block bg-gradient-to-r from-red via-[#e0314a] to-bordeaux bg-clip-text text-[clamp(2.6rem,11vw,6rem)] text-transparent hero-year-counter">
+            {year}
           </span>
         </h1>
 
