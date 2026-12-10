@@ -27,11 +27,11 @@ export default function Stands() {
                   className="absolute inset-0 h-full w-full object-cover"
                 />
                 <div
-                  className="absolute inset-0 bg-paper/30 backdrop-blur-[3px]"
+                  className="absolute inset-0 bg-paper/20 backdrop-blur-[1px]"
                   aria-hidden="true"
                 />
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-paper/80 via-paper/10 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-paper/60 via-paper/5 to-transparent"
                   aria-hidden="true"
                 />
                 <div className="relative flex h-full flex-col p-7">

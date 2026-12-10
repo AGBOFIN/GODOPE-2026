@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GODOPÉ — Réveillon 2026 à Lomé</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter pour une typographie fidèle et percutante -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons pour des icônes nettes et fidèles -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Configuration Tailwind personnalisée -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFBF9',
+                            100: '#F9F5F2',
+                            200: '#F3ECE7',
+                            300: '#EADFD8',
+                        },
+                        burgundy: {
+                            800: '#4A0E17',
+                            900: '#2E070D',
+                            950: '#1F0408',
+                        },
+                        crimson: {
+                            500: '#E11D48',
+                            600: '#D11A3C',
+                            700: '#B01230',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -10px rgba(46, 7, 13, 0.06)',
+                        'glow': '0 10px 25px -5px rgba(209, 26, 60, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Styles personnalisés et animations fortes */
+        body {
+            background-color: #FBF8F6;
+            color: #2E070D;
+            overflow-x: hidden;
+        }
+
+        /* Arrière-plan subtil radial en haut */
+        .hero-bg {
+            background: radial-gradient(circle at 50% 25%, rgba(255, 228, 232, 0.45) 0%, rgba(251, 248, 246, 0) 65%);
+        }
+
+        /* --- ANIMATION DE CHARGEMENT EN CERCLE POUR GODOPÉ --- */
+        #preloader-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: #FBF8F6;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.65s ease;
+        }
+
+        #preloader-overlay.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Anneau de chargement rotatif plus grand et plus majestueux */
+        .loader-ring {
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            border: 3px dashed rgba(209, 26, 60, 0.35);
+            position: relative;
+            animation: spinSlow 7s linear infinite;
+        }
+
+        @media (min-width: 640px) {
+            .loader-ring {
+                width: 400px;
+                height: 400px;
+            }
+        }
+
+        .loader-ring::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 5px solid transparent;
+            border-top-color: #D11A3C;
+            border-right-color: #2E070D;
+            animation: spinFast 1.3s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+        }
+        /* Anneau de chargement rotatif plus grand et plus majestueux */
+        .loader-ring {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            border: 2px dashed rgba(209, 26, 60, 0.28);
+            position: relative;
+            animation: spinSlow 8s linear infinite;
+        }
+
+        @media (min-width: 640px) {
+            .loader-ring {
+                width: 360px;
+                height: 360px;
+            }
+        }
+
+        .loader-ring::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-top-color: #D11A3C;
+            border-right-color: #2E070D;
+            animation: spinFast 1.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+        }
+
+        @keyframes spinSlow {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spinFast {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Lettres Hero animées (chaque lettre + accent séparé) */
+        .hero-char-wrapper {
+            display: inline-flex;
+            position: relative;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -0.03em;
+        }
+
+        .fly-piece {
+            display: inline-block;
+            will-change: transform, opacity, filter;
+            transition: transform 1.25s cubic-bezier(0.19, 1, 0.22, 1), 
+                        opacity 0.9s ease-out,
+                        filter 1s ease-out;
+        }
+
+        /* État initial dispersé / en orbite avant assemblage */
+        .fly-piece.scattered {
+            opacity: 0;
+            filter: blur(8px);
+        }
+
+        /* Accent aigu du É séparé physiquement */
+        .e-accent-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .e-base {
+            display: inline-block;
+        }
+
+        .e-accent {
+            position: absolute;
+            top: -0.22em;
+            left: 52%;
+            transform: translateX(-50%);
+            display: inline-block;
+            color: #2E070D;
+            pointer-events: none;
+        }
+
+        /* Effet de rebond final à l'impact de l'assemblage */
+        @keyframes impactPop {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.06); }
+            70% { transform: scale(0.98); }
+            100% { transform: scale(1); }
+        }
+
+        .assembled-pop {
+            animation: impactPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Animations d'apparition forte au défilement */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(45px) scale(0.96);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), 
+                        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-up.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), 
+                        transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-left.is-visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), 
+                        transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-right.is-visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Effet hover dynamique sur les cartes */
+        .card-hover {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 35px -12px rgba(46, 7, 13, 0.12);
+            border-color: rgba(209, 26, 60, 0.25);
+        }
+
+        /* Effet bouton pulse / brillance */
+        .btn-primary-glow {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background-color 0.25s ease;
+        }
+        .btn-primary-glow:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 28px -5px rgba(209, 26, 60, 0.45);
+        }
+        .btn-primary-glow:active {
+            transform: scale(0.98);
+        }
+
+        /* Accordion FAQ fluide */
+        .faq-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .faq-item.open .faq-content {
+            grid-template-rows: 1fr;
+        }
+        .faq-inner {
+            overflow: hidden;
+        }
+        .faq-icon-btn {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease, color 0.3s ease;
+        }
+        .faq-item.open .faq-icon-btn {
+            transform: rotate(45deg);
+            background-color: #FCE7EB;
+            color: #D11A3C;
+        }
+
+        /* Bouton flottant pour rejouer l'animation Hero à tout moment */
+        .replay-fab {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .replay-fab:hover {
+            transform: scale(1.08) rotate(-8deg);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-crimson-600 selection:text-white">
+
+    <!-- ÉCRAN DE CHARGEMENT EN CERCLE PAR "GODOPÉ" -->
+    <div id="preloader-overlay" aria-hidden="true">
+        <div class="relative flex items-center justify-center">
+            <!-- Cercle rotatif animé -->
+            <div class="loader-ring"></div>
+            <!-- Lettres orbitant en cercle au centre du loader -->
+            <div id="orbit-stage" class="absolute inset-0 flex items-center justify-center">
+                <!-- Généré dynamiquement par JS pour le mouvement circulaire -->
+            </div>
+            <div class="absolute flex flex-col items-center">
+                <span class="w-9 h-9 rounded-lg bg-crimson-600 text-white font-display font-extrabold flex items-center justify-center text-lg shadow-glow">G</span>
+                <span id="loader-percent" class="mt-2 text-xs font-bold tracking-widest text-burgundy-900 uppercase">0%</span>
+            </div>
+        </div>
+        <p class="mt-6 text-xs font-semibold uppercase tracking-[0.22em] text-burgundy-800/70 animate-pulse">
+            Assemblage de GODOPÉ 2026...
+        </p>
+    </div>
+
+    <!-- BARRE DE NAVIGATION STICKY -->
+    <header class="sticky top-0 z-50 bg-[#FBF8F6]/85 backdrop-blur-md border-b border-burgundy-900/5 transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+            <!-- Logo à gauche -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-crimson-600 text-white font-display font-extrabold text-xl flex items-center justify-center shadow-sm group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                    G
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-display font-extrabold text-base tracking-tight text-burgundy-900 leading-none">GODOPÉ</span>
+                    <span class="text-[10px] font-semibold tracking-[0.16em] text-burgundy-800/60 uppercase mt-1">RÉVEILLON 2026</span>
+                </div>
+            </a>
+
+            <!-- Liens de navigation (Desktop) -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-burgundy-800/80">
+                <a href="#programme" class="hover:text-crimson-600 transition-colors">Programme</a>
+                <a href="#stands" class="hover:text-crimson-600 transition-colors">Stands &amp; jeux</a>
+                <a href="#ami-mystere" class="hover:text-crimson-600 transition-colors">Ami mystère</a>
+                <a href="#faq" class="hover:text-crimson-600 transition-colors">FAQ</a>
+                <a href="#inscription" class="btn-primary-glow bg-crimson-600 hover:bg-crimson-700 text-white font-semibold px-5 py-2.5 rounded-full text-sm shadow-sm">
+                    Je m'inscris
+                </a>
+            </nav>
+
+            <!-- Bouton mobile -->
+            <div class="flex items-center gap-2 md:hidden">
+                <a href="#inscription" class="bg-crimson-600 text-white font-semibold px-4 py-2 rounded-full text-xs shadow-sm">
+                    Je m'inscris
+                </a>
+                <button id="mobile-menu-btn" class="p-2 rounded-xl text-burgundy-900 hover:bg-burgundy-900/5" aria-label="Menu">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Mobile Déroulant -->
+        <div id="mobile-menu" class="hidden md:hidden bg-[#FBF8F6] border-b border-burgundy-900/10 px-6 py-4 space-y-3">
+            <a href="#programme" class="block py-2 text-sm font-medium text-burgundy-900">Programme</a>
+            <a href="#stands" class="block py-2 text-sm font-medium text-burgundy-900">Stands &amp; jeux</a>
+            <a href="#ami-mystere" class="block py-2 text-sm font-medium text-burgundy-900">Ami mystère</a>
+            <a href="#faq" class="block py-2 text-sm font-medium text-burgundy-900">FAQ</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- ================= SECTION HERO ================= -->
+        <section class="hero-bg relative pt-10 pb-20 sm:pt-14 sm:pb-28 px-4 sm:px-6 overflow-hidden">
+            <div class="max-w-4xl mx-auto flex flex-col items-center text-center">
+                
+                <!-- Pilule supérieure -->
+                <div id="hero-badge" class="opacity-0 translate-y-4 transition-all duration-700 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#FCECEF] border border-crimson-600/15 text-crimson-600 text-[11px] sm:text-xs font-bold tracking-[0.14em] uppercase mb-7 shadow-xs">
+                    <span class="w-1.5 h-1.5 rounded-full bg-crimson-600 animate-ping"></span>
+                    <span>ENTRÉE GRATUITE SUR INSCRIPTION</span>
+                    <span class="opacity-50">•</span>
+                    <span>RÉVEILLON</span>
+                </div>
+
+                <!-- TITRE PRINCIPAL : GODOPÉ (avec lettres + accent du É venant de partout) -->
+                <div class="relative py-2 select-none">
+                    <h1 id="godope-title" class="hero-char-wrapper text-6xl sm:text-8xl md:text-[116px] text-burgundy-900 uppercase tracking-tight" aria-label="GODOPÉ">
+                        <span class="fly-piece" data-piece="G">G</span>
+                        <span class="fly-piece" data-piece="O1">O</span>
+                        <span class="fly-piece" data-piece="D">D</span>
+                        <span class="fly-piece" data-piece="O2">O</span>
+                        <span class="fly-piece" data-piece="P">P</span>
+                        <!-- Le E et son accent sont séparés en deux éléments indépendants ! -->
+                        <span class="e-accent-container">
+                            <span class="fly-piece e-base" data-piece="E">E</span>
+                            <span class="fly-piece e-accent" data-piece="ACCENT">´</span>
+                        </span>
+                    </h1>
+
+                    <!-- Année 2026 en rouge vif avec compteur d'accumulation -->
+                    <div id="hero-year" class="opacity-0 scale-75 transition-all duration-700 font-display font-extrabold text-5xl sm:text-7xl md:text-[96px] text-crimson-600 leading-none tracking-tight mt-1 sm:mt-2 tabular-nums">
+                        0000
+                    </div>
+                </div>
+
+                <!-- Sous-titre descriptif -->
+                <p id="hero-subtitle" class="opacity-0 translate-y-4 transition-all duration-700 delay-150 max-w-lg text-burgundy-800/75 text-base sm:text-lg leading-relaxed mt-6">
+                    La soirée dansante du Réveillon à Lomé : DJ, jeux, tombola, photobooth et la révélation de l'Ami mystère.
+                </p>
+
+                <!-- 4 Cartes d'informations clés -->
+                <div id="hero-cards" class="opacity-0 translate-y-6 transition-all duration-700 delay-300 w-full grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-10 text-left">
+                    <!-- Carte 1 : LIEU -->
+                    <div class="card-hover bg-white/90 border border-burgundy-900/10 rounded-2xl p-4 sm:p-5 shadow-soft">
+                        <div class="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-burgundy-800/50 uppercase mb-2">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-crimson-600"></i>
+                            <span>LIEU</span>
+                        </div>
+                        <p class="font-display font-bold text-burgundy-900 text-sm sm:text-base leading-snug">
+                            Adakpamé<br>Camara Laye
+                        </p>
+                    </div>
+
+                    <!-- Carte 2 : DATE -->
+                    <div class="card-hover bg-white/90 border border-burgundy-900/10 rounded-2xl p-4 sm:p-5 shadow-soft">
+                        <div class="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-burgundy-800/50 uppercase mb-2">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-crimson-600"></i>
+                            <span>DATE</span>
+                        </div>
+                        <p class="font-display font-bold text-burgundy-900 text-sm sm:text-base leading-snug">
+                            24 déc. 2026
+                        </p>
+                    </div>
+
+                    <!-- Carte 3 : OUVERTURE -->
+                    <div class="card-hover bg-white/90 border border-burgundy-900/10 rounded-2xl p-4 sm:p-5 shadow-soft">
+                        <div class="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-burgundy-800/50 uppercase mb-2">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-crimson-600"></i>
+                            <span>OUVERTURE</span>
+                        </div>
+                        <p class="font-display font-bold text-burgundy-900 text-sm sm:text-base leading-snug">
+                            22:00 GMT
+                        </p>
+                    </div>
+
+                    <!-- Carte 4 : ENTRÉE -->
+                    <div class="card-hover bg-white/90 border border-burgundy-900/10 rounded-2xl p-4 sm:p-5 shadow-soft">
+                        <div class="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-burgundy-800/50 uppercase mb-2">
+                            <i data-lucide="ticket" class="w-3.5 h-3.5 text-crimson-600"></i>
+                            <span>ENTRÉE</span>
+                        </div>
+                        <p class="font-display font-bold text-burgundy-900 text-sm sm:text-base leading-snug">
+                            Gratuite
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Boutons d'action principaux -->
+                <div id="hero-actions" class="opacity-0 translate-y-6 transition-all duration-700 delay-500 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto mt-9">
+                    <a href="#inscription" class="btn-primary-glow w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-crimson-600 hover:bg-crimson-700 text-white font-semibold px-7 py-3.5 rounded-full text-sm sm:text-base shadow-glow">
+                        <span>S'inscrire gratuitement</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                    <button type="button" onclick="openSpaceModal()" class="w-full sm:w-auto inline-flex items-center justify-center bg-white hover:bg-cream-100 text-burgundy-900 border border-burgundy-900/15 font-semibold px-7 py-3.5 rounded-full text-sm sm:text-base transition-all hover:border-burgundy-900/30">
+                        Mon espace
+                    </button>
+                </div>
+
+                <!-- Compte à rebours dynamique -->
+                <div id="hero-countdown" class="opacity-0 translate-y-6 transition-all duration-700 delay-700 grid grid-cols-4 gap-3 sm:gap-5 mt-12">
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-burgundy-900/10 shadow-soft flex items-center justify-center font-display font-extrabold text-2xl sm:text-3xl text-burgundy-900" id="cd-days">14</div>
+                        <span class="text-[10px] font-bold tracking-[0.15em] text-burgundy-800/50 uppercase mt-2">JOURS</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-burgundy-900/10 shadow-soft flex items-center justify-center font-display font-extrabold text-2xl sm:text-3xl text-burgundy-900" id="cd-hours">05</div>
+                        <span class="text-[10px] font-bold tracking-[0.15em] text-burgundy-800/50 uppercase mt-2">HEURES</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-burgundy-900/10 shadow-soft flex items-center justify-center font-display font-extrabold text-2xl sm:text-3xl text-burgundy-900" id="cd-mins">08</div>
+                        <span class="text-[10px] font-bold tracking-[0.15em] text-burgundy-800/50 uppercase mt-2">MIN</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-burgundy-900/10 shadow-soft flex items-center justify-center font-display font-extrabold text-2xl sm:text-3xl text-burgundy-900" id="cd-secs">41</div>
+                        <span class="text-[10px] font-bold tracking-[0.15em] text-burgundy-800/50 uppercase mt-2">SEC</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= SECTION PROGRAMME ================= -->
+        <section id="programme" class="py-16 sm:py-24 px-4 sm:px-6 max-w-4xl mx-auto">
+            <div class="reveal-up mb-10">
+                <span class="text-xs font-bold tracking-[0.16em] text-crimson-600 uppercase">LE FIL DE LA NUIT</span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-burgundy-900 mt-1.5">Programme</h2>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Créneau 1 -->
+                <div class="reveal-up card-hover bg-white border border-burgundy-900/10 rounded-2xl p-5 sm:p-6 shadow-soft flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6">
+                    <div class="font-display font-extrabold text-lg sm:text-xl text-burgundy-900 min-w-[85px]">22h00</div>
+                    <div class="flex-1">
+                        <h3 class="font-display font-bold text-burgundy-900 text-base sm:text-lg">Ouverture des portes</h3>
+                        <p class="text-sm text-burgundy-800/65 mt-0.5">Retrait de votre QR code et premiers verres sur la piste.</p>
+                    </div>
+                </div>
+
+                <!-- Créneau 2 -->
+                <div class="reveal-up card-hover bg-white border border-burgundy-900/10 rounded-2xl p-5 sm:p-6 shadow-soft flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6" style="transition-delay: 80ms;">
+                    <div class="font-display font-extrabold text-lg sm:text-xl text-burgundy-900 min-w-[85px]">22h15</div>
+                    <div class="flex-1">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h3 class="font-display font-bold text-burgundy-900 text-base sm:text-lg">DJ sur la piste</h3>
+                            <span class="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-cream-200 text-burgundy-800/60">À CONFIRMER</span>
+                        </div>
+                        <p class="text-sm text-burgundy-800/65 mt-0.5">La nuit commence : sets DJ jusqu'au bout de la nuit.</p>
+                    </div>
+                </div>
+
+                <!-- Créneau 3 -->
+                <div class="reveal-up card-hover bg-white border border-burgundy-900/10 rounded-2xl p-5 sm:p-6 shadow-soft flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6" style="transition-delay: 160ms;">
+                    <div class="font-display font-extrabold text-lg sm:text-xl text-burgundy-900 min-w-[85px]">23h00</div>
+                    <div class="flex-1">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h3 class="font-display font-bold text-burgundy-900 text-base sm:text-lg">Tombola</h3>
+                            <span class="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-cream-200 text-burgundy-800/60">À CONFIRMER</span>
+                        </div>
+                        <p class="text-sm text-burgundy-800/65 mt-0.5">Tentez votre chance tout au long de la soirée.</p>
+                    </div>
+                </div>
+
+                <!-- Créneau 4 (Mis en avant) -->
+                <div class="reveal-up card-hover bg-[#FFF7F8] border-2 border-crimson-600/30 rounded-2xl p-5 sm:p-6 shadow-soft flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 relative overflow-hidden" style="transition-delay: 240ms;">
+                    <div class="absolute right-0 top-0 bottom-0 w-1.5 bg-crimson-600"></div>
+                    <div class="font-display font-extrabold text-lg sm:text-xl text-crimson-600 min-w-[85px]">23h20</div>
+                    <div class="flex-1">
+                        <h3 class="font-display font-bold text-burgundy-900 text-base sm:text-lg">Révélation de l'Ami mystère</h3>
+                        <p class="text-sm text-burgundy-800/75 mt-0.5">Sur scène : devinez qui se cache derrière les indices anonymes ?</p>
+                    </div>
+                </div>
+
+                <!-- Créneau 5 -->
+                <div class="reveal-up card-hover bg-white border border-burgundy-900/10 rounded-2xl p-5 sm:p-6 shadow-soft flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6" style="transition-delay: 320ms;">
+                    <div class="font-display font-extrabold text-lg sm:text-xl text-burgundy-900 min-w-[85px]">00h30</div>
+                    <div class="flex-1">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h3 class="font-display font-bold text-burgundy-900 text-base sm:text-lg">Finales babyfoot &amp; PlayStation</h3>
+                            <span class="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-cream-200 text-burgundy-800/60">À CONFIRMER</span>
+                        </div>
+                        <p class="text-sm text-burgundy-800/65 mt-0.5">Les tournois s'achèvent en grande finale sur scène.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION STANDS & JEUX ================= -->
+        <section id="stands" class="py-16 sm:py-24 px-4 sm:px-6 max-w-5xl mx-auto">
+            <div class="reveal-up mb-10">
+                <span class="text-xs font-bold tracking-[0.16em] text-crimson-600 uppercase">AU PROGRAMME</span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-burgundy-900 mt-1.5">Stands &amp; jeux</h2>
+                <p class="text-burgundy-800/70 text-sm sm:text-base mt-2">Six espaces pour danser, manger, jouer et remporter des cadeaux.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                <!-- Carte 1 : Restauration -->
+                <div class="reveal-up card-hover bg-white border border-burgundy-900/10 rounded-3xl overflow-hidden shadow-soft group">
+                    <div class="relative h-44 bg-gradient-to-br from-amber-900 via-orange-950 to-burgundy-950 overflow-hidden flex items-center justify-center">
+                        <!-- Illustration stylisée d'ambiance chaude -->
+                        <div class="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_30%_30%,#F59E0B,transparent_60%)] group-hover:scale-110 transition-transform duration-700"></div>
+                        <div class="w-16 h-16 rounded-full bg-amber-500/20 backdrop-blur-xs border border-amber-300/30 flex items-center justify-center text-amber-200">
+                            <i data-lucide="utensils" class="w-8 h-8"></i>
+                        </div>
+                        <div class="absolute bottom-3 left-4 w-9 h-9 rounded-xl bg-white shadow-md flex items-center justify-center text-crimson-600">
+                            <i data-lucide="utensils" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <h3 class="font-display font-bold text-lg text-burgundy-900">Restauration</h3>
+                        <p class="text-sm text-burgundy-800/65 mt-1.5 leading-relaxed">Des plats locaux et internationaux pour tenir jusqu'au bout de la nuit.</p>
+                    </div>
+                </div>
+
+                <!-- Carte 2 : Boissons -->
+                <div class="reveal-up card-hover bg-white border border-burgundy-900/10 rounded-3xl overflow-hidden shadow-soft group" style="transition-delay: 80ms;">
+                    <div class="relative h-44 bg-gradient-to-br from-slate-800 via-rose-950 to-burgundy-900 overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_70%_25%,#FB7185,transparent_60%)] group-hover:scale-110 transition-transform duration-700"></div>
+                        <div class="w-16 h-16 rounded-full bg-rose-500/20 backdrop-blur-xs border border-rose-300/30 flex items-center justify-center text-rose-200">
+                            <i data-lucide="wine" class="w-8 h-8"></i>
+                        </div>
+                        <div class="absolute bottom-3 left-4 w-9 h-9 rounded-xl bg-white shadow-md flex items-center justify-center text-crimson-600">
+                            <i data-lucide="wine" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <h3 class="font-display font-bold text-lg text-burgundy-900">Boissons</h3>
+                        <p class="text-sm text-burgundy-800/65 mt-1.5 leading-relaxed">Softs et boissons du bar tout au long de la soirée.</p>
+                    </div>
+                </div>
+
+                <!-- Carte 3 : Babyfoot -->
+                <div class="reveal-up card-hover bg-white border border-burgundy-900/10 rounded-3xl overflow-hidden shadow-soft group" style="transition-delay: 160ms;">
+                    <div class="relative h-44 bg-gradient-to-br from-emerald-900 via-teal-950 to-slate-900 overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 opacity-35 bg-[radial-gradient(circle_at_50%_40%,#34D399,transparent_60%)] group-hover:scale-110 transition-transform duration-700"></div>
+                        <div class="w-16 h-16 rounded-full bg-emerald-500/20 backdrop-blur-xs border border-emerald-300/30 flex items-center justify-center text-emerald-200">
+                            <i data-lucide="trophy" class="w-8 h-8"></i>
+                        </div>
+                        <div class="absolute bottom-3 left-4 w-9 h-9 rounded-xl bg-white shadow-md flex items-center justify-center text-crimson-600">
+                            <i data-lucide="trophy" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <h3 class="font-display font-bold text-lg text-burgundy-900">Babyfoot</h3>
+                        <p class="text-sm text-burgundy-800/65 mt-1.5 leading-relaxed">Tournois amicaux — les finalistes montent sur scène.</p>
+                    </div>
+                </div>
+
+                <!-- Carte 4 : PlayStation -->
+                <div class="reveal-up card-hover bg-white border border-burgundy-900/10 rounded-3xl overflow-hidden shadow-soft group" style="transition-delay: 240ms;">
+                    <div class="relative h-44 bg-gradient-to-br from-indigo-950 via-purple-950 to-burgundy-950 overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 opacity-45 bg-[radial-gradient(circle_at_30%_60%,#818CF8,transparent_60%)] group-hover:scale-110 transition-transform duration-700"></div>
+                        <div class="w-16 h-16 rounded-full bg-indigo-500/20 backdrop-blur-xs border border-indigo-300/30 flex items-center justify-center text-indigo-200">
+                            <i data-lucide="gamepad-2" class="w-8 h-8"></i>
+                        </div>
+                        <div class="absolute bottom-3 left-4 w-9 h-9 rounded-xl bg-white shadow-md flex items-center justify-center text-crimson-600">
+                            <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <h3 class="font-display font-bold text-lg text-burgundy-900">PlayStation</h3>
+                        <p class="text-sm text-burgundy-800/65 mt-1.5 leading-relaxed">Tournoi ouvert aux inscrits, finale retransmise sur scène.</p>
+                    </div>
+                </div>
+
+                <!-- Carte 5 : Tombola -->
+                <div class="reveal-up card-hover bg-white border border-burgundy-900/10 rounded-3xl overflow-hidden shadow-soft group" style="transition-delay: 320ms;">
+                    <div class="relative h-44 bg-gradient-to-br from-amber-800 via-red-900 to-burgundy-950 overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 opacity-45 bg-[radial-gradient(circle_at_65%_35%,#FBBF24,transparent_60%)] group-hover:scale-110 transition-transform duration-700"></div>
+                        <div class="w-16 h-16 rounded-full bg-amber-400/20 backdrop-blur-xs border border-amber-200/30 flex items-center justify-center text-amber-100">
+                            <i data-lucide="gift" class="w-8 h-8"></i>
+                        </div>
+                        <div class="absolute bottom-3 left-4 w-9 h-9 rounded-xl bg-white shadow-md flex items-center justify-center text-crimson-600">
+                            <i data-lucide="gift" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <h3 class="font-display font-bold text-lg text-burgundy-900">Tombola</h3>
+                        <p class="text-sm text-burgundy-800/65 mt-1.5 leading-relaxed">Cadeaux à gagner «participatifs» tout au long de la soirée.</p>
+                    </div>
+                </div>
+
+                <!-- Carte 6 : Photobooth -->
+                <div class="reveal-up card-hover bg-white border border-burgundy-900/10 rounded-3xl overflow-hidden shadow-soft group" style="transition-delay: 400ms;">
+                    <div class="relative h-44 bg-gradient-to-br from-rose-900 via-pink-950 to-burgundy-950 overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 opacity-45 bg-[radial-gradient(circle_at_50%_30%,#F472B6,transparent_60%)] group-hover:scale-110 transition-transform duration-700"></div>
+                        <div class="w-16 h-16 rounded-full bg-pink-400/20 backdrop-blur-xs border border-pink-200/30 flex items-center justify-center text-pink-100">
+                            <i data-lucide="camera" class="w-8 h-8"></i>
+                        </div>
+                        <div class="absolute bottom-3 left-4 w-9 h-9 rounded-xl bg-white shadow-md flex items-center justify-center text-crimson-600">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        <h3 class="font-display font-bold text-lg text-burgundy-900">Photobooth</h3>
+                        <p class="text-sm text-burgundy-800/65 mt-1.5 leading-relaxed">Un coin photo pour immortaliser le Réveillon entre amis.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION L'AMI MYSTÈRE ================= -->
+        <section id="ami-mystere" class="py-16 sm:py-24 px-4 sm:px-6 max-w-5xl mx-auto">
+            <div class="reveal-up mb-10">
+                <span class="text-xs font-bold tracking-[0.16em] text-crimson-600 uppercase">LE JEU DE LA SOIRÉE</span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-burgundy-900 mt-1.5">L'Ami mystère</h2>
+                <p class="text-burgundy-800/70 text-sm sm:text-base mt-2 max-w-2xl">
+                    Un jeu pour toute la soirée : un membre du groupe est tiré au sort et dévoilé en grande pompe sur scène à 23h20.
+                </p>
+            </div>
+
+            <!-- Deux colonnes : Le principe & Les règles -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Le principe -->
+                <div class="reveal-left card-hover bg-white border border-burgundy-900/10 rounded-3xl p-6 sm:p-8 shadow-soft">
+                    <h3 class="font-display font-bold text-lg text-burgundy-900 mb-5">Le principe</h3>
+                    <ul class="space-y-4 text-sm text-burgundy-800/80 leading-relaxed">
+                        <li class="flex items-start gap-3">
+                            <span class="w-1.5 h-1.5 rounded-full bg-crimson-600 mt-2 shrink-0"></span>
+                            <span>Chaque inscrit dépose ses indices anonymes : couleur préférée, boisson favorite, musique, loisirs et idée de cadeau.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-1.5 h-1.5 rounded-full bg-crimson-600 mt-2 shrink-0"></span>
+                            <span>Personne ne sait qui est « l'ami » avant la révélation — même les organisateurs ne dévoilent rien avant.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-1.5 h-1.5 rounded-full bg-crimson-600 mt-2 shrink-0"></span>
+                            <span>Le cadeau est déposé à l'accueil le jour J, prêt à être remis sur scène.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Les règles -->
+                <div class="reveal-right card-hover bg-white border border-burgundy-900/10 rounded-3xl p-6 sm:p-8 shadow-soft">
+                    <h3 class="font-display font-bold text-lg text-burgundy-900 mb-5">Les règles</h3>
+                    <ul class="space-y-4 text-sm text-burgundy-800/80 leading-relaxed">
+                        <li class="flex items-start gap-3">
+                            <span class="w-1.5 h-1.5 rounded-full bg-crimson-600 mt-2 shrink-0"></span>
+                            <span>Les indices sont strictement anonymes : ni nom, ni prénom, ni photo.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-1.5 h-1.5 rounded-full bg-crimson-600 mt-2 shrink-0"></span>
+                            <span>Le tirage a lieu le 20 décembre ; les indices sont publiés du 21 au 24 décembre.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-1.5 h-1.5 rounded-full bg-crimson-600 mt-2 shrink-0"></span>
+                            <span>Inscriptions au jeu closes le 19 décembre à 23h59.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-1.5 h-1.5 rounded-full bg-crimson-600 mt-2 shrink-0"></span>
+                            <span>Être majeur (18 ans ou plus) est requis pour participer.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Calendrier du jeu -->
+            <div class="reveal-up mt-10">
+                <h3 class="font-display font-bold text-lg text-burgundy-900 mb-4">Calendrier du jeu</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="card-hover bg-white border border-burgundy-900/10 rounded-2xl p-5 shadow-soft">
+                        <div class="font-display font-bold text-burgundy-900 text-base">19 déc.</div>
+                        <p class="text-xs text-burgundy-800/65 mt-1">Clôture des inscriptions au jeu</p>
+                    </div>
+                    <div class="card-hover bg-white border border-burgundy-900/10 rounded-2xl p-5 shadow-soft">
+                        <div class="font-display font-bold text-burgundy-900 text-base">20 déc.</div>
+                        <p class="text-xs text-burgundy-800/65 mt-1">Tirage au sort de l'Ami mystère</p>
+                    </div>
+                    <div class="card-hover bg-white border border-burgundy-900/10 rounded-2xl p-5 shadow-soft">
+                        <div class="font-display font-bold text-burgundy-900 text-base">21 – 24 déc.</div>
+                        <p class="text-xs text-burgundy-800/65 mt-1">Indices anonymes publiés</p>
+                    </div>
+                    <div class="card-hover bg-[#FFF7F8] border border-crimson-600/25 rounded-2xl p-5 shadow-soft">
+                        <div class="font-display font-bold text-crimson-600 text-base">24 déc. · 23h20</div>
+                        <p class="text-xs text-burgundy-800/75 mt-1">Révélation sur scène</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION INSCRIPTION ================= -->
+        <section id="inscription" class="py-16 sm:py-24 px-4 sm:px-6 max-w-3xl mx-auto">
+            <div class="reveal-up text-center mb-10">
+                <span class="text-xs font-bold tracking-[0.16em] text-crimson-600 uppercase">PLACES LIMITÉES</span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-burgundy-900 mt-1.5">Inscription</h2>
+                <p class="text-burgundy-800/70 text-sm sm:text-base mt-2">
+                    Remplissez le formulaire — votre QR code vous sera adressé par e-mail.
+                </p>
+            </div>
+
+            <!-- Formulaire encadré -->
+            <form id="registration-form" class="reveal-up bg-white border border-burgundy-900/10 rounded-3xl p-6 sm:p-10 shadow-soft space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- Prénom -->
+                    <div>
+                        <label for="prenom" class="block text-xs font-bold text-burgundy-900 mb-2">Prénom</label>
+                        <input type="text" id="prenom" required placeholder="Afi" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-burgundy-900/15 text-sm text-burgundy-900 placeholder:text-burgundy-800/35 focus:outline-none focus:border-crimson-600 focus:ring-2 focus:ring-crimson-600/15 transition-all">
+                    </div>
+                    <!-- Nom -->
+                    <div>
+                        <label for="nom" class="block text-xs font-bold text-burgundy-900 mb-2">Nom</label>
+                        <input type="text" id="nom" required placeholder="Mensah" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-burgundy-900/15 text-sm text-burgundy-900 placeholder:text-burgundy-800/35 focus:outline-none focus:border-crimson-600 focus:ring-2 focus:ring-crimson-600/15 transition-all">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- Téléphone / WhatsApp -->
+                    <div>
+                        <label for="tel" class="block text-xs font-bold text-burgundy-900 mb-2">Téléphone / WhatsApp</label>
+                        <input type="tel" id="tel" required placeholder="90 00 00 00" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-burgundy-900/15 text-sm text-burgundy-900 placeholder:text-burgundy-800/35 focus:outline-none focus:border-crimson-600 focus:ring-2 focus:ring-crimson-600/15 transition-all">
+                        <p class="text-[11px] text-burgundy-800/50 mt-1.5">Avec l'indicatif, ex. 228 90 00 00 00</p>
+                    </div>
+                    <!-- E-mail -->
+                    <div>
+                        <label for="email" class="block text-xs font-bold text-burgundy-900 mb-2">E-mail</label>
+                        <input type="email" id="email" required placeholder="vous@exemple.com" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-burgundy-900/15 text-sm text-burgundy-900 placeholder:text-burgundy-800/35 focus:outline-none focus:border-crimson-600 focus:ring-2 focus:ring-crimson-600/15 transition-all">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- Quartier -->
+                    <div>
+                        <label for="quartier" class="block text-xs font-bold text-burgundy-900 mb-2">Quartier</label>
+                        <input type="text" id="quartier" placeholder="Ex. Bè, Adidogomé... (facultatif)" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-burgundy-900/15 text-sm text-burgundy-900 placeholder:text-burgundy-800/35 focus:outline-none focus:border-crimson-600 focus:ring-2 focus:ring-crimson-600/15 transition-all">
+                    </div>
+                    <!-- Tranche d'âge -->
+                    <div>
+                        <label for="age" class="block text-xs font-bold text-burgundy-900 mb-2">Tranche d'âge</label>
+                        <select id="age" required class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-burgundy-900/15 text-sm text-burgundy-900 focus:outline-none focus:border-crimson-600 focus:ring-2 focus:ring-crimson-600/15 transition-all">
+                            <option value="">Sélectionnez...</option>
+                            <option value="18-22">18 – 22 ans</option>
+                            <option value="23-27">23 – 27 ans</option>
+                            <option value="28-35">28 – 35 ans</option>
+                            <option value="36+">36 ans et plus</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Je participe à l'Ami mystère (Oui / Non) -->
+                <div>
+                    <label class="block text-xs font-bold text-burgundy-900 mb-2.5">Je participe à l'Ami mystère</label>
+                    <input type="hidden" id="ami-choice" value="Oui">
+                    <div class="grid grid-cols-2 gap-4">
+                        <button type="button" id="btn-ami-oui" onclick="selectAmiOption('Oui')" class="py-3 rounded-xl border-2 border-crimson-600 bg-[#FFF7F8] text-crimson-600 font-bold text-sm transition-all">
+                            Oui
+                        </button>
+                        <button type="button" id="btn-ami-non" onclick="selectAmiOption('Non')" class="py-3 rounded-xl border border-burgundy-900/15 bg-cream-50 text-burgundy-900 font-semibold text-sm hover:bg-cream-100 transition-all">
+                            Non
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tournois -->
+                <div>
+                    <label class="block text-xs font-bold text-burgundy-900 mb-2.5">Tournois</label>
+                    <div class="space-y-2.5">
+                        <label class="flex items-center gap-3 cursor-pointer select-none">
+                            <input type="checkbox" id="tournoi-babyfoot" class="w-4 h-4 rounded border-burgundy-900/25 text-crimson-600 focus:ring-crimson-600">
+                            <span class="text-sm text-burgundy-800">Je participe au babyfoot</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer select-none">
+                            <input type="checkbox" id="tournoi-ps" class="w-4 h-4 rounded border-burgundy-900/25 text-crimson-600 focus:ring-crimson-600">
+                            <span class="text-sm text-burgundy-800">Je participe au PlayStation</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Case obligatoire majorité -->
+                <div class="pt-1">
+                    <label class="flex items-start gap-3 cursor-pointer select-none">
+                        <input type="checkbox" id="majorite" required class="w-4 h-4 mt-0.5 rounded border-burgundy-900/25 text-crimson-600 focus:ring-crimson-600">
+                        <span class="text-xs sm:text-sm text-burgundy-800/80">
+                            J'ai 18 ans ou plus et j'accepte que mes informations servent à l'organisation de la soirée.
+                        </span>
+                    </label>
+                </div>
+
+                <!-- Bouton de soumission -->
+                <button type="submit" class="btn-primary-glow w-full bg-crimson-600 hover:bg-crimson-700 text-white font-bold py-4 rounded-full text-sm sm:text-base shadow-glow">
+                    Recevoir mon QR
+                </button>
+
+                <p class="text-center text-xs text-burgundy-800/50">
+                    Jeudi 24 décembre 2026 · 22h00 GMT · Adakpamé Camara Laye · Gratuite sur inscription
+                </p>
+            </form>
+        </section>
+
+        <!-- ================= SECTION FAQ ================= -->
+        <section id="faq" class="py-16 sm:py-24 px-4 sm:px-6 max-w-3xl mx-auto">
+            <div class="reveal-up text-center mb-10">
+                <span class="text-xs font-bold tracking-[0.16em] text-crimson-600 uppercase">QUESTIONS FRÉQUENTES</span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-burgundy-900 mt-1.5">FAQ</h2>
+            </div>
+
+            <div class="space-y-3.5">
+                <!-- Question 1 (Ouverte par défaut comme sur la capture) -->
+                <div class="reveal-up faq-item open bg-white border border-burgundy-900/10 rounded-2xl p-5 sm:p-6 shadow-soft">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 text-left">
+                        <span class="font-display font-bold text-burgundy-900 text-base sm:text-lg">Comment entrer à la soirée ?</span>
+                        <span class="faq-icon-btn w-8 h-8 rounded-full bg-cream-100 text-burgundy-900 flex items-center justify-center shrink-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </span>
+                    </button>
+                    <div class="faq-content">
+                        <div class="faq-inner">
+                            <p class="text-sm text-burgundy-800/70 pt-3 leading-relaxed">
+                                L'entrée est gratuite mais uniquement sur inscription. Après avoir rempli le formulaire, vous recevrez un QR code par e-mail à présenter à l'accueil le jour J.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="reveal-up faq-item bg-white border border-burgundy-900/10 rounded-2xl p-5 sm:p-6 shadow-soft" style="transition-delay: 80ms;">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 text-left">
+                        <span class="font-display font-bold text-burgundy-900 text-base sm:text-lg">À quelle heure ?</span>
+                        <span class="faq-icon-btn w-8 h-8 rounded-full bg-cream-100 text-burgundy-900 flex items-center justify-center shrink-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </span>
+                    </button>
+                    <div class="faq-content">
+                        <div class="faq-inner">
+                            <p class="text-sm text-burgundy-800/70 pt-3 leading-relaxed">
+                                Les portes ouvrent dès 22h00 GMT le jeudi 24 décembre 2026 à Adakpamé Camara Laye. Arrivez tôt pour déposer votre cadeau de l'Ami mystère et profiter des premiers sets DJ.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="reveal-up faq-item bg-white border border-burgundy-900/10 rounded-2xl p-5 sm:p-6 shadow-soft" style="transition-delay: 160ms;">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 text-left">
+                        <span class="font-display font-bold text-burgundy-900 text-base sm:text-lg">Comment fonctionne le cadeau de l'Ami mystère ?</span>
+                        <span class="faq-icon-btn w-8 h-8 rounded-full bg-cream-100 text-burgundy-900 flex items-center justify-center shrink-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </span>
+                    </button>
+                    <div class="faq-content">
+                        <div class="faq-inner">
+                            <p class="text-sm text-burgundy-800/70 pt-3 leading-relaxed">
+                                Le 20 décembre, vous recevez dans « Mon espace » les indices anonymes de la personne tirée au sort. Vous préparez un cadeau adapté et le déposez à l'accueil à votre arrivée le 24 décembre.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="reveal-up faq-item bg-white border border-burgundy-900/10 rounded-2xl p-5 sm:p-6 shadow-soft" style="transition-delay: 240ms;">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 text-left">
+                        <span class="font-display font-bold text-burgundy-900 text-base sm:text-lg">Puis-je venir accompagné d'un ami non inscrit ?</span>
+                        <span class="faq-icon-btn w-8 h-8 rounded-full bg-cream-100 text-burgundy-900 flex items-center justify-center shrink-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </span>
+                    </button>
+                    <div class="faq-content">
+                        <div class="faq-inner">
+                            <p class="text-sm text-burgundy-800/70 pt-3 leading-relaxed">
+                                Chaque participant doit disposer de son propre QR code nominatif (18 ans minimum). Invitez vos amis à s'inscrire gratuitement en ligne avant que les places ne soient épuisées !
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER ÉLÉGANT -->
+    <footer class="border-t border-burgundy-900/10 py-10 px-4 sm:px-6 text-center text-xs text-burgundy-800/60">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-crimson-600 text-white font-display font-extrabold flex items-center justify-center text-sm">G</span>
+                <span class="font-display font-bold text-burgundy-900">GODOPÉ 2026</span>
+            </div>
+            <p>Jeudi 24 décembre 2026 · Adakpamé Camara Laye, Lomé</p>
+            <button type="button" onclick="replayHeroAssembly()" class="text-crimson-600 font-semibold hover:underline inline-flex items-center gap-1">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                Rejouer l'animation GODOPÉ
+            </button>
+        </div>
+    </footer>
+
+    <!-- BOUTON FLOTTANT DISCRET POUR REJOUER L'ANIMATION HERO -->
+    <button type="button" onclick="replayHeroAssembly()" title="Rejouer l'animation de rassemblement GODOPÉ" class="replay-fab fixed bottom-5 right-5 z-40 bg-burgundy-900 text-white px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs font-semibold border border-white/10">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-crimson-500"></i>
+        <span class="hidden sm:inline">Rejouer l'intro</span>
+    </button>
+
+    <!-- MODALE QR CODE / MON ESPACE (Remplace alert()) -->
+    <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-burgundy-950/60 backdrop-blur-xs">
+        <div class="bg-white border border-burgundy-900/10 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center relative animate-[impactPop_0.4s_ease]">
+            <button type="button" onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-cream-100 text-burgundy-900 flex items-center justify-center hover:bg-cream-200">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <div class="w-12 h-12 rounded-2xl bg-crimson-600 text-white font-display font-extrabold text-2xl flex items-center justify-center mx-auto shadow-glow">
+                G
+            </div>
+            <h3 id="modal-title" class="font-display font-extrabold text-2xl text-burgundy-900 mt-4">Votre Pass GODOPÉ 2026</h3>
+            <p id="modal-subtitle" class="text-sm text-burgundy-800/70 mt-1">Présentez ce QR code à l'entrée le 24 déc. dès 22h00.</p>
+
+            <!-- QR Code SVG généré -->
+            <div class="my-6 p-4 bg-cream-50 border border-burgundy-900/10 rounded-2xl inline-block">
+                <svg class="w-40 h-40 text-burgundy-900" viewBox="0 0 100 100" fill="currentColor">
+                    <rect x="10" y="10" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                    <rect x="17" y="17" width="11" height="11" rx="1"/>
+                    <rect x="65" y="10" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                    <rect x="72" y="17" width="11" height="11" rx="1"/>
+                    <rect x="10" y="65" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                    <rect x="17" y="72" width="11" height="11" rx="1"/>
+                    <rect x="45" y="12" width="8" height="8"/>
+                    <rect x="45" y="28" width="8" height="16"/>
+                    <rect x="12" y="45" width="16" height="8"/>
+                    <rect x="36" y="45" width="12" height="12" fill="#D11A3C"/>
+                    <rect x="56" y="45" width="16" height="8"/>
+                    <rect x="80" y="45" width="8" height="16"/>
+                    <rect x="45" y="65" width="8" height="23"/>
+                    <rect x="62" y="65" width="12" height="12"/>
+                    <rect x="80" y="75" width="10" height="13"/>
+                </svg>
+            </div>
+
+            <div id="modal-details" class="text-xs font-medium text-burgundy-800/75 bg-cream-100 rounded-xl py-2.5 px-4">
+                Statut : En attente
+            </div>
+
+            <button type="button" onclick="closeModal()" class="mt-6 w-full bg-burgundy-900 hover:bg-burgundy-800 text-white font-semibold py-3 rounded-full text-sm transition-colors">
+                Fermer
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Initialisation des icônes Lucide
+        lucide.createIcons();
+
+        // Menu Mobile Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+
+        // Références DOM pour l'animation GODOPÉ + Compteur 2026
+        const preloader = document.getElementById('preloader-overlay');
+        const orbitStage = document.getElementById('orbit-stage');
+        const loaderPercent = document.getElementById('loader-percent');
+        const godopeTitle = document.getElementById('godope-title');
+        const pieces = Array.from(document.querySelectorAll('.fly-piece'));
+
+        // Création des lettres géantes en orbite dans le loader circulaire
+        const orbitSymbols = ['G', 'O', 'D', 'O', 'P', 'E', '´'];
+        const orbitNodes = orbitSymbols.map((char, idx) => {
+            const el = document.createElement('span');
+            el.textContent = char;
+            el.className = 'absolute font-display font-extrabold text-4xl sm:text-6xl text-burgundy-900 select-none drop-shadow-sm';
+            if (char === '´') {
+                el.classList.remove('text-burgundy-900', 'text-4xl', 'sm:text-6xl');
+                el.classList.add('text-crimson-600', 'text-5xl', 'sm:text-7xl');
+            }
+            orbitStage.appendChild(el);
+            return { el, angle: (idx / orbitSymbols.length) * Math.PI * 2 };
+        });
+
+        // Animation d'accumulation (compteur progressif) qui défile jusqu'à 2026 et se stabilise
+        let yearAnimFrame = null;
+        function animateYearCounter(targetYear = 2026, duration = 1400) {
+            if (yearAnimFrame) cancelAnimationFrame(yearAnimFrame);
+            const yearEl = document.getElementById('hero-year');
+            const startTime = performance.now();
+
+            yearEl.classList.remove('opacity-0', 'scale-75', 'assembled-pop');
+            yearEl.classList.add('opacity-100', 'scale-100');
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // Courbe easeOutExpo : accumulation rapide puis freinage net sur 2026
+                const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+                const currentVal = Math.floor(eased * targetYear);
+
+                yearEl.textContent = String(currentVal).padStart(4, '0');
+
+                if (progress < 1) {
+                    yearAnimFrame = requestAnimationFrame(step);
+                } else {
+                    yearEl.textContent = String(targetYear);
+                    // Rebond de stabilisation sur 2026
+                    yearEl.classList.add('assembled-pop');
+                }
+            }
+
+            yearAnimFrame = requestAnimationFrame(step);
+        }
+
+        // Disperse toutes les lettres de GODOPÉ et l'accent du É aux quatre coins avant l'assemblage
+        function scatterHeroPieces() {
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+
+            const origins = {
+                'G':      { x: -vw * 0.45, y: -vh * 0.35, rot: -150, scale: 2.0 },
+                'O1':     { x: -vw * 0.15, y: -vh * 0.55, rot: 110,  scale: 0.4 },
+                'D':      { x: -vw * 0.42, y:  vh * 0.38, rot: -210, scale: 1.8 },
+                'O2':     { x:  vw * 0.18, y:  vh * 0.48, rot: 165,  scale: 0.5 },
+                'P':      { x:  vw * 0.48, y:  vh * 0.25, rot: 130,  scale: 1.9 },
+                'E':      { x:  vw * 0.45, y: -vh * 0.32, rot: -120, scale: 1.7 },
+                'ACCENT': { x:  vw * 0.05, y: -vh * 0.65, rot: 360,  scale: 2.6 }
+            };
+
+            pieces.forEach(piece => {
+                const key = piece.dataset.piece;
+                const o = origins[key] || { x: 0, y: -200, rot: 90, scale: 1 };
+                piece.style.transition = 'none';
+                piece.classList.add('scattered');
+                if (key === 'ACCENT') {
+                    piece.style.transform = `translate(calc(-50% + ${o.x}px), ${o.y}px) rotate(${o.rot}deg) scale(${o.scale})`;
+                } else {
+                    piece.style.transform = `translate(${o.x}px, ${o.y}px) rotate(${o.rot}deg) scale(${o.scale})`;
+                }
+            });
+
+            // Réinitialise 2026 à 0000 caché
+            const yearEl = document.getElementById('hero-year');
+            if (yearAnimFrame) cancelAnimationFrame(yearAnimFrame);
+            yearEl.textContent = '0000';
+            yearEl.classList.remove('opacity-100', 'scale-100', 'assembled-pop');
+            yearEl.classList.add('opacity-0', 'scale-75');
+
+            document.getElementById('hero-badge').classList.add('opacity-0', 'translate-y-4');
+            document.getElementById('hero-subtitle').classList.add('opacity-0', 'translate-y-4');
+            document.getElementById('hero-cards').classList.add('opacity-0', 'translate-y-6');
+            document.getElementById('hero-actions').classList.add('opacity-0', 'translate-y-6');
+            document.getElementById('hero-countdown').classList.add('opacity-0', 'translate-y-6');
+            godopeTitle.classList.remove('assembled-pop');
+        }
+
+        // Rassemble chaque lettre de GODOPÉ et l'accent du É en ligne, puis lance le compteur 2026
+        function assembleHeroPieces() {
+            void godopeTitle.offsetWidth;
+
+            pieces.forEach((piece, index) => {
+                const key = piece.dataset.piece;
+                const delay = key === 'ACCENT' ? 450 : index * 70;
+
+                piece.style.transition = `transform 1.15s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, opacity 0.75s ease-out ${delay}ms, filter 0.85s ease-out ${delay}ms`;
+                piece.classList.remove('scattered');
+
+                if (key === 'ACCENT') {
+                    piece.style.transform = 'translate(-50%, 0px) rotate(0deg) scale(1)';
+                } else {
+                    piece.style.transform = 'translate(0px, 0px) rotate(0deg) scale(1)';
+                }
+            });
+
+            // Dès que GODOPÉ + accent sont assemblés : impact + compteur d'accumulation jusqu'à 2026
+            setTimeout(() => {
+                godopeTitle.classList.add('assembled-pop');
+                animateYearCounter(2026, 1450);
+            }, 1350);
+
+            setTimeout(() => {
+                document.getElementById('hero-badge').classList.remove('opacity-0', 'translate-y-4');
+            }, 650);
+
+            setTimeout(() => {
+                document.getElementById('hero-subtitle').classList.remove('opacity-0', 'translate-y-4');
+            }, 1050);
+
+            setTimeout(() => {
+                document.getElementById('hero-cards').classList.remove('opacity-0', 'translate-y-6');
+            }, 1300);
+
+            setTimeout(() => {
+                document.getElementById('hero-actions').classList.remove('opacity-0', 'translate-y-6');
+                document.getElementById('hero-countdown').classList.remove('opacity-0', 'translate-y-6');
+            }, 1550);
+        }
+
+        // Exécute l'animation circulaire de chargement puis libère l'écran vers le Hero
+        function runCircleLoaderAndHero() {
+            scatterHeroPieces();
+            preloader.classList.remove('fade-out');
+
+            const duration = 1800; // 1.8 seconde en cercle bien visible
+            const startTime = performance.now();
+            const isDesktop = window.innerWidth >= 640;
+            const baseRadius = isDesktop ? 165 : 132;
+
+            function animateOrbit(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeProgress = 1 - Math.pow(1 - progress, 3);
+
+                loaderPercent.textContent = `${Math.round(easeProgress * 100)}%`;
+
+                // Rayon ample avec pulsation de taille des lettres
+                const radius = baseRadius * (1 - easeProgress * 0.25);
+                const speedBoost = progress * Math.PI * 4.5;
+                const dynamicScale = 0.9 + Math.sin(progress * Math.PI) * 0.55;
+
+                orbitNodes.forEach((node) => {
+                    const currentAngle = node.angle + speedBoost;
+                    const x = Math.cos(currentAngle) * radius;
+                    const y = Math.sin(currentAngle) * radius;
+                    node.el.style.transform = `translate(${x}px, ${y}px) rotate(${currentAngle * 22}deg) scale(${dynamicScale})`;
+                });
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateOrbit);
+                } else {
+                    preloader.classList.add('fade-out');
+                    setTimeout(assembleHeroPieces, 180);
+                }
+            }
+
+            requestAnimationFrame(animateOrbit);
+        }
+
+        // Lancement immédiat + sécurité au chargement complet
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', runCircleLoaderAndHero);
+        } else {
+            runCircleLoaderAndHero();
+        }
+
+        // Permettre à l'utilisateur de rejouer l'animation à volonté
+        function replayHeroAssembly() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(runCircleLoaderAndHero, 250);
+        }
+
+        /**
+         * COMPTE À REBOURS EN TEMPS RÉEL VERS LE 24 DÉCEMBRE 2026 À 22:00 GMT
+         */
+        const targetDate = new Date('2026-12-24T22:00:00Z').getTime();
+
+        function updateCountdown() {
+            const now = Date.now();
+            let diff = targetDate - now;
+
+            if (diff <= 0) {
+                diff = 0;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / 1000 / 60) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+            document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        /**
+         * INTERSECTION OBSERVER POUR LES ANIMATIONS AU SCROLL
+         */
+        const revealElements = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.12,
+            rootMargin: '0px 0px -40px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        /**
+         * GESTION DU BOUTON OUI / NON POUR L'AMI MYSTÈRE
+         */
+        function selectAmiOption(choice) {
+            document.getElementById('ami-choice').value = choice;
+            const btnOui = document.getElementById('btn-ami-oui');
+            const btnNon = document.getElementById('btn-ami-non');
+
+            if (choice === 'Oui') {
+                btnOui.className = 'py-3 rounded-xl border-2 border-crimson-600 bg-[#FFF7F8] text-crimson-600 font-bold text-sm transition-all';
+                btnNon.className = 'py-3 rounded-xl border border-burgundy-900/15 bg-cream-50 text-burgundy-900 font-semibold text-sm hover:bg-cream-100 transition-all';
+            } else {
+                btnNon.className = 'py-3 rounded-xl border-2 border-crimson-600 bg-[#FFF7F8] text-crimson-600 font-bold text-sm transition-all';
+                btnOui.className = 'py-3 rounded-xl border border-burgundy-900/15 bg-cream-50 text-burgundy-900 font-semibold text-sm hover:bg-cream-100 transition-all';
+            }
+        }
+
+        /**
+         * ACCORDÉON FAQ
+         */
+        function toggleFaq(button) {
+            const item = button.closest('.faq-item');
+            item.classList.toggle('open');
+        }
+
+        /**
+         * FORMULAIRE D'INSCRIPTION & MODALE QR CODE
+         */
+        const regForm = document.getElementById('registration-form');
+        const qrModal = document.getElementById('qr-modal');
+
+        regForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const prenom = document.getElementById('prenom').value.trim();
+            const nom = document.getElementById('nom').value.trim();
+            const ami = document.getElementById('ami-choice').value;
+
+            document.getElementById('modal-title').textContent = `Inscription confirmée, ${prenom} !`;
+            document.getElementById('modal-subtitle').textContent = `Votre QR code d'entrée a été généré pour le Réveillon GODOPÉ 2026.`;
+            document.getElementById('modal-details').textContent = `${prenom} ${nom} · Ami mystère : ${ami} · 24 déc. 22h00 GMT`;
+
+            qrModal.classList.remove('hidden');
+            qrModal.classList.add('flex');
+        });
+
+        function openSpaceModal() {
+            document.getElementById('modal-title').textContent = 'Mon Espace GODOPÉ';
+            document.getElementById('modal-subtitle').textContent = 'Accédez à votre pass QR et aux indices de votre Ami mystère dès le 21 décembre.';
+            document.getElementById('modal-details').textContent = 'Statut : En attente du tirage au sort du 20 déc.';
+            qrModal.classList.remove('hidden');
+            qrModal.classList.add('flex');
+        }
+
+        function closeModal() {
+            qrModal.classList.add('hidden');
+            qrModal.classList.remove('flex');
+        }
+
+        // Fermer la modale en cliquant à l'extérieur
+        qrModal.addEventListener('click', (e) => {
+            if (e.target === qrModal) closeModal();
+        });
+    </script>
+</body>
+</html>
