@@ -1,0 +1,70 @@
+import { HERO } from '../data/content.js';
+import { Icon, ArrowRight } from './icons.jsx';
+import Countdown from './Countdown.jsx';
+
+export default function Hero() {
+  return (
+    <section id="top" className="relative flex min-h-svh flex-col overflow-hidden">
+      {/* Fond : lueurs radiales animées */}
+      <div className="hero-glow absolute inset-0" aria-hidden="true" />
+      <div className="hero-grain absolute inset-0" aria-hidden="true" />
+      <div
+        className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-night to-transparent"
+        aria-hidden="true"
+      />
+
+      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 pb-16 pt-28 text-center sm:px-8">
+        <p className="reveal is-visible inline-flex items-center gap-2 rounded-full border border-red/40 bg-red/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-cream/90 sm:text-sm">
+          <span className="h-1.5 w-1.5 rounded-full bg-red" aria-hidden="true" />
+          {HERO.badge}
+        </p>
+
+        <h1 className="mt-6 font-extrabold leading-[0.95] tracking-tight">
+          <span className="block text-[clamp(3.2rem,14vw,7.5rem)] text-cream">
+            {HERO.title}
+          </span>
+          <span className="block bg-gradient-to-r from-red via-[#e0314a] to-bordeaux bg-clip-text text-[clamp(2.6rem,11vw,6rem)] text-transparent">
+            {HERO.titleYear}
+          </span>
+        </h1>
+
+        <p className="mt-6 max-w-xl text-base leading-relaxed text-cream/65 sm:text-lg">
+          {HERO.tagline}
+        </p>
+
+        {/* 4 infos */}
+        <dl className="mt-10 grid w-full max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          {HERO.infos.map((info) => (
+            <div key={info.label} className="card px-4 py-4 text-left">
+              <dt className="flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-cream/45">
+                <Icon name={info.icon} size={14} className="text-red" />
+                {info.label}
+              </dt>
+              <dd className="mt-1.5 text-sm font-bold leading-snug text-cream sm:text-base">
+                {info.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
+          <a
+            href="#inscription"
+            className="btn-primary inline-flex items-center gap-2 rounded-full px-8 py-4 text-base font-bold"
+          >
+            {HERO.ctaPrimary}
+            <ArrowRight size={18} weight="bold" />
+          </a>
+          <a
+            href="#inscription"
+            className="btn-ghost inline-flex items-center gap-2 rounded-full px-8 py-4 text-base font-semibold"
+          >
+            {HERO.ctaSecondary}
+          </a>
+        </div>
+
+        <Countdown />
+      </div>
+    </section>
+  );
+}
