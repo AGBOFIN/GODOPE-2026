@@ -41,8 +41,10 @@ export default function Hero() {
         </p>
 
         <h1 className="mt-6 font-extrabold leading-[0.95] tracking-tight">
-          <span className="block text-[clamp(3.2rem,14vw,7.5rem)] text-ink">
-            {HERO.title}
+          <span className="block text-[clamp(3.2rem,14vw,7.5rem)] text-ink hero-letters">
+            {HERO.title.split('').map((ch, i) => (
+              <span key={i}>{ch}</span>
+            ))}
           </span>
           <span className="block bg-gradient-to-r from-red via-[#e0314a] to-bordeaux bg-clip-text text-[clamp(2.6rem,11vw,6rem)] text-transparent hero-year-counter">
             {year}
