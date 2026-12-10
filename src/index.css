@@ -232,7 +232,6 @@ select.field option {
     opacity: 1;
     animation: none;
   }
-}
   html { scroll-behavior: auto; }
   .hero-glow { animation: none; }
   .reveal {
