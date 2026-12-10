@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export default function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }) {
+export default function Reveal({ children, delay = 0, className = '', as: Tag = 'div', direction = 'up' }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -24,11 +24,14 @@ export default function Reveal({ children, delay = 0, className = '', as: Tag = 
     return () => obs.disconnect();
   }, []);
 
+  const directionClass = direction === 'left' ? 'reveal-left' : direction === 'right' ? 'reveal-right' : 'reveal-up';
+  const delayClass = delay > 0 ? `delay-${Math.round(delay / 100) * 100}` : '';
+
   return (
     <Tag
       ref={ref}
-      className={`reveal ${visible ? 'is-visible' : ''} ${className}`}
-      style={{ '--reveal-delay': `${delay}ms` }}
+      className={`${directionClass} ${visible ? 'is-visible' : ''} ${className} ${delayClass}`}
+      style={{ transitionDelay: delay > 0 ? `${delay}ms` : undefined }}
     >
       {children}
     </Tag>

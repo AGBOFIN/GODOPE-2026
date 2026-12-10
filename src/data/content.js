@@ -28,7 +28,7 @@ export const HERO = {
     { icon: 'clock', label: 'Ouverture', value: '22:00 GMT' },
     { icon: 'ticket', label: 'Entrée', value: 'Gratuite' },
   ],
-  image: '/img/hero.jpg',
+  image: '/img/hero.png',
   ctaPrimary: 'S’inscrire gratuitement',
   ctaSecondary: 'Mon espace',
 };
