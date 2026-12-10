@@ -5,20 +5,7 @@ import Countdown from './Countdown.jsx';
 export default function Hero() {
   return (
     <section id="top" className="relative flex min-h-svh flex-col overflow-hidden">
-      {/* Image de fond */}
-      <img
-        src={HERO.image}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover"
-        fetchPriority="high"
-      />
-      {/* Voile clair pour la lisibilité */}
-      <div
-        className="absolute inset-0 bg-gradient-to-b from-paper/90 via-paper/70 to-paper"
-        aria-hidden="true"
-      />
-      {/* Lueurs radiales animées */}
+      {/* Fond : lueurs radiales animées */}
       <div className="hero-glow absolute inset-0" aria-hidden="true" />
       <div className="hero-grain absolute inset-0" aria-hidden="true" />
 
