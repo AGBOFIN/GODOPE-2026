@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "if [ \"$RENDER\" = \"true\" ]; then echo \"Backend: pas de build nécessaire\"; else vite build; fi",
     "preview": "vite preview",
     "server": "node server/index.js",
     "backup": "node server/backup.js"
