@@ -387,9 +387,58 @@ const server = http.createServer(async (req, res) => {
     db.inscriptions.push(newRegistration);
     saveDb();
 
-    if (DEBUG) {
-      console.log('[EMAIL PARTICIPANT]', { to: email, shortCode, token });
-      console.log('[EMAIL ADMIN]', { to: ADMIN_EMAILS, participant: newRegistration });
+    // Envoi emails réels
+    const participantMail = {
+      from: process.env.SMTP_USER,
+      to: email,
+      subject: 'Votre billet GODOPÉ 2026',
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #FBF8F6;">
+          <div style="background: white; border-radius: 24px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <h1 style="color: #2E070D; font-size: 32px; font-weight: 800; margin: 0 0 10px;">GODOPÉ 2026</h1>
+            <p style="color: #2E070D; font-size: 16px; margin: 0 0 20px;">Soirée dansante du Réveillon — 24 décembre 2026</p>
+            <div style="background: #FCECEF; padding: 20px; border-radius: 16px; margin-bottom: 20px;">
+              <p style="margin: 0 0 10px; font-weight: bold; color: #D11A3C;">Votre billet QR code</p>
+              <p style="margin: 10px 0 0; font-size: 14px; color: #2E070D; text-align: center;">Code: ${shortCode}</p>
+            </div>
+            <p style="margin: 0; font-size: 14px; color: #2E070D;">Présentez ce QR code à l'entrée le jour J.</p>
+            <p style="margin: 20px 0 0; font-size: 12px; color: #4A0E17;">Jeudi 24 décembre 2026 · 22h00 GMT · Adakpamé Camara Laye, Lomé</p>
+          </div>
+        </div>
+      `,
+    };
+
+    const adminMail = {
+      from: process.env.SMTP_USER,
+      to: ADMIN_EMAILS.join(','),
+      subject: `Nouvelle inscription GODOPÉ 2026 : ${firstName} ${lastName}`,
+      html: `
+        <p><strong>Nouvelle inscription :</strong></p>
+        <ul>
+          <li>Nom : ${firstName} ${lastName}</li>
+          <li>Téléphone : ${phoneClean}</li>
+          <li>Email : ${emailClean}</li>
+          <li>Quartier : ${quartier || 'Non renseigné'}</li>
+          <li>Tranche d'âge : ${ageRange}</li>
+          <li>Ami mystère : ${amiMystere}</li>
+          ${amiMystere === 'Oui' ? `<li>Couleur : ${amiColor || '-'}, Boisson : ${amiDrink || '-'}, Musique : ${amiMusic || '-'}</li>` : ''}
+          <li>Tournois : ${babyfoot ? 'Babyfoot' : ''} ${playstation ? 'PlayStation' : ''}</li>
+          <li>Date/heure : ${new Date().toLocaleString('fr-FR')}</li>
+        </ul>
+      `,
+    };
+
+    try {
+      await transporter.sendMail(participantMail);
+      console.log('[EMAIL PARTICIPANT SUCCESS] Email envoyé à', email);
+    } catch (e) {
+      console.error('[EMAIL PARTICIPANT ERROR]', e.message);
+    }
+    try {
+      await transporter.sendMail(adminMail);
+      console.log('[EMAIL ADMIN SUCCESS] Email envoyé à', ADMIN_EMAILS.join(', '));
+    } catch (e) {
+      console.error('[EMAIL ADMIN ERROR]', e.message);
     }
 
     res.end(JSON.stringify({ success: true, shortCode }));
