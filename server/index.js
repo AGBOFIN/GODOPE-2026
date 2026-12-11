@@ -399,7 +399,7 @@ const server = http.createServer(async (req, res) => {
   // GET /api/admin/inscriptions
   if (pathname === '/api/admin/inscriptions' && req.method === 'GET') {
     if (!authenticateToken(req, res)) return;
-    if (!validateCSRF(req, res)) return;
+    // CSRF non requis pour GET (lecture seule)
     loadDb();
     res.end(JSON.stringify(db.inscriptions));
     return;
@@ -450,7 +450,7 @@ const server = http.createServer(async (req, res) => {
   // GET /api/admin/stats
   if (pathname === '/api/admin/stats' && req.method === 'GET') {
     if (!authenticateToken(req, res)) return;
-    if (!validateCSRF(req, res)) return;
+    // CSRF non requis pour GET (lecture seule)
     loadDb();
     const total = db.inscriptions.length;
     const scanned = db.inscriptions.filter(r => r.scanned).length;
