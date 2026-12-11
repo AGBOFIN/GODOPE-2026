@@ -16,6 +16,9 @@ import {
   WhatsappLogo,
   Check,
   ArrowsClockwise,
+  MagnifyingGlass,
+  Download,
+  Envelope,
 } from '@phosphor-icons/react';
 
 const MAP = {
@@ -37,4 +40,4 @@ export function Icon({ name, size = 22, weight = 'regular', className = '', ...r
   return <Cmp size={size} weight={weight} className={className} aria-hidden="true" {...rest} />;
 }
 
-export { List, X, ArrowRight, Plus, WhatsappLogo, Check, ArrowsClockwise };
+export { List, X, ArrowRight, Plus, WhatsappLogo, Check, ArrowsClockwise, MagnifyingGlass, Download, Envelope, Camera };

@@ -6,8 +6,12 @@ import AmiMystere from './components/AmiMystere.jsx';
 import Inscription from './components/Inscription.jsx';
 import Faq from './components/FAQ.jsx';
 import Footer from './components/Footer.jsx';
+import Admin from './components/Admin.jsx';
 
 export default function App() {
+  const isAdmin = window.location.pathname === '/admin';
+  if (isAdmin) return <Admin />;
+
   return (
     <>
       <Header />

@@ -1,6 +1,5 @@
 /**
- * Envoi l'inscription au backend Express et génère le QR code.
- * Le backend envoie l'email avec le QR code en image.
+ * Envoi l'inscription au backend sécurisé.
  */
 export async function submitRegistration(payload) {
   const response = await fetch('http://localhost:3001/api/inscriptions', {

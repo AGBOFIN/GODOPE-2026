@@ -1,5 +1,5 @@
-node_modules
-dist
-*.local
-.DS_Store
-ui-ux-pro-max-skill-tmp
+# Variables d'environnement
+.env
+node_modules/
+dist/
+*.log

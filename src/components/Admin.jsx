@@ -1,32 +1,77 @@
 import { useState, useEffect, useRef } from 'react';
-import { Check, X, Camera, ArrowsClockwise } from './icons.jsx';
+import { Check, X, Camera, MagnifyingGlass, Download, ArrowsClockwise, Envelope } from './icons.jsx';
 
 export default function Admin() {
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [password, setPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
   const [inscriptions, setInscriptions] = useState([]);
+  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
   const [scanResult, setScanResult] = useState(null);
   const [scanError, setScanError] = useState(null);
   const [isScanning, setIsScanning] = useState(false);
-  const videoRef = useRef(null);
+  const [manualCode, setManualCode] = useState('');
   const scanRef = useRef(null);
 
-  // Charger les inscriptions
   useEffect(() => {
-    fetch('http://localhost:3001/api/inscriptions')
-      .then((r) => r.json())
-      .then(setInscriptions)
-      .catch((e) => console.error(e))
-      .finally(() => setLoading(false));
+    // Vérifier session
+    const checkAuth = async () => {
+      try {
+        const res = await fetch('http://localhost:3001/api/admin/stats');
+        if (res.ok) {
+          setLoggedIn(true);
+          loadData();
+        }
+      } catch (e) {}
+      setLoading(false);
+    };
+    checkAuth();
   }, []);
 
-  // Scan QR code avec la caméra
+  const loadData = async () => {
+    const [insRes, statsRes] = await Promise.all([
+      fetch('http://localhost:3001/api/admin/inscriptions'),
+      fetch('http://localhost:3001/api/admin/stats'),
+    ]);
+    if (insRes.ok) setInscriptions(await insRes.json());
+    if (statsRes.ok) setStats(await statsRes.json());
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoginError('');
+    const res = await fetch('http://localhost:3001/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+      credentials: 'include',
+    });
+    const data = await res.json();
+    if (data.success) {
+      setLoggedIn(true);
+      loadData();
+    } else {
+      setLoginError(data.error || 'Erreur connexion');
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch('http://localhost:3001/api/admin/logout', { method: 'POST', credentials: 'include' });
+    setLoggedIn(false);
+    setInscriptions([]);
+    setStats(null);
+  };
+
   const startScan = async () => {
     setScanError(null);
     setScanResult(null);
     setIsScanning(true);
 
     if (!scanRef.current) {
-      scanRef.current = new (await import('html5-qrcode')).Html5Qrcode('scan-reader');
+      const { Html5Qrcode } = await import('html5-qrcode');
+      scanRef.current = new Html5Qrcode('scan-reader');
     }
 
     try {
@@ -34,30 +79,11 @@ export default function Admin() {
         { facingMode: 'environment' },
         { fps: 10 },
         async (decodedText) => {
-          // QR code détecté
           await scanRef.current.stop();
           setIsScanning(false);
-
-          const response = await fetch('http://localhost:3001/api/scan', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ qrCode: decodedText }),
-          });
-          const data = await response.json();
-
-          if (data.success) {
-            setScanResult(data);
-            // Rafraîchir la liste
-            fetch('http://localhost:3001/api/inscriptions')
-              .then((r) => r.json())
-              .then(setInscriptions);
-          } else {
-            setScanError(data.error || 'Erreur scan');
-          }
+          await handleScan(decodedText);
         },
-        (errorMessage) => {
-          setScanError(errorMessage);
-        }
+        (msg) => {}
       );
     } catch (e) {
       setScanError('Erreur caméra: ' + e.message);
@@ -67,21 +93,71 @@ export default function Admin() {
 
   const stopScan = async () => {
     if (scanRef.current) {
-      try {
-        await scanRef.current.stop();
-      } catch (e) {}
+      try { await scanRef.current.stop(); } catch (e) {}
     }
     setIsScanning(false);
   };
 
-  const refreshList = () => {
-    setLoading(true);
-    fetch('http://localhost:3001/api/inscriptions')
-      .then((r) => r.json())
-      .then(setIncriptions)
-      .catch((e) => console.error(e))
-      .finally(() => setLoading(false));
+  const handleManualScan = async () => {
+    if (!manualCode.trim()) return;
+    await handleScan(manualCode.trim());
   };
+
+  const handleScan = async (code) => {
+    const res = await fetch('http://localhost:3001/api/admin/scan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ code }),
+    });
+    const data = await res.json();
+    setScanResult(data);
+    if (data.success) loadData();
+  };
+
+  const handleResendEmail = async (id) => {
+    const res = await fetch('http://localhost:3001/api/admin/resend-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ id }),
+    });
+    if (res.ok) alert('Email renvoyé');
+  };
+
+  const handleExport = () => {
+    window.open('http://localhost:3001/api/admin/export', '_blank');
+  };
+
+  const filtered = inscriptions.filter(
+    (i) =>
+      i.first_name.toLowerCase().includes(search.toLowerCase()) ||
+      i.last_name.toLowerCase().includes(search.toLowerCase()) ||
+      i.phone.includes(search) ||
+      i.email.toLowerCase().includes(search.toLowerCase())
+  );
+
+  if (!loggedIn) {
+    return (
+      <div className="mx-auto max-w-md px-5 py-16">
+        <h1 className="text-3xl font-extrabold text-burgundy mb-8">Administration</h1>
+        <form onSubmit={handleLogin} className="card p-6">
+          <label className="block mb-2 text-sm font-bold text-burgundy">Mot de passe admin</label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="field mb-4"
+            placeholder="•••••••••"
+          />
+          {loginError && <p className="field-error">{loginError}</p>}
+          <button type="submit" className="btn-primary w-full rounded-full px-6 py-3">
+            Connexion
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
@@ -90,98 +166,168 @@ export default function Admin() {
           <h1 className="text-3xl font-extrabold text-burgundy">Administration</h1>
           <p className="text-burgundy/60 mt-1">Gestion des inscriptions et scan à l'entrée</p>
         </div>
-        <button
-          onClick={refreshList}
-          className="btn-ghost flex items-center gap-2 rounded-full px-4 py-2"
-        >
-          <ArrowsClockwise size={18} />
-          Rafraîchir
-        </button>
+        <div className="flex gap-3">
+          <button onClick={loadData} className="btn-ghost flex items-center gap-2 rounded-full px-4 py-2">
+            <ArrowsClockwise size={18} />
+            Rafraîchir
+          </button>
+          <button onClick={handleExport} className="btn-ghost flex items-center gap-2 rounded-full px-4 py-2">
+            <Download size={18} />
+            Export CSV
+          </button>
+          <button onClick={handleLogout} className="btn-ghost flex items-center gap-2 rounded-full px-4 py-2">
+            <X size={18} />
+            Déconnexion
+          </button>
+        </div>
       </div>
 
-      {/* Section Scan */}
+      {/* Stats */}
+      {stats && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div className="card p-4 text-center">
+            <p className="text-3xl font-extrabold text-crimson">{stats.total}</p>
+            <p className="text-sm text-burgundy/60">Inscrits</p>
+          </div>
+          <div className="card p-4 text-center">
+            <p className="text-3xl font-extrabold text-green-600">{stats.scanned}</p>
+            <p className="text-sm text-burgundy/60">Entrés</p>
+          </div>
+          <div className="card p-4 text-center">
+            <p className="text-3xl font-extrabold text-burgundy">{stats.remaining}</p>
+            <p className="text-sm text-burgundy/60">Places restantes</p>
+          </div>
+          <div className="card p-4 text-center">
+            <p className="text-3xl font-extrabold text-burgundy">{stats.ami}</p>
+            <p className="text-sm text-burgundy/60">Ami mystère</p>
+          </div>
+        </div>
+      )}
+
+      {/* Scan */}
       <div className="card p-6 mb-8">
         <h2 className="text-xl font-bold text-burgundy mb-4">Scan QR code à l'entrée</h2>
-        {!isScanning ? (
-          <button
-            onClick={startScan}
-            className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3"
-          >
-            <Camera size={20} />
-            Démarrer la caméra
+        <div className="flex flex-wrap gap-3 mb-4">
+          {!isScanning ? (
+            <button onClick={startScan} className="btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3">
+              <Camera size={20} />
+              Caméra
+            </button>
+          ) : (
+            <button onClick={stopScan} className="btn-ghost inline-flex items-center gap-2 rounded-full px-6 py-3">
+              <X size={20} />
+              Arrêter
+            </button>
+          )}
+          <input
+            value={manualCode}
+            onChange={(e) => setManualCode(e.target.value)}
+            placeholder="Code court (6 caractères) ou scan..."
+            className="field max-w-xs"
+          />
+          <button onClick={handleManualScan} className="btn-primary rounded-full px-4 py-3">
+            Valider
           </button>
-        ) : (
-          <button
-            onClick={stopScan}
-            className="btn-ghost inline-flex items-center gap-2 rounded-full px-6 py-3"
-          >
-            <X size={20} />
-            Arrêter
-          </button>
-        )}
+        </div>
 
-        <div id="scan-reader" className="mt-4" style={{ display: isScanning ? 'block' : 'none' }} />
+        <div id="scan-reader" style={{ display: isScanning ? 'block' : 'none' }} />
 
-        {scanError && (
-          <p className="mt-4 text-sm text-red">{scanError}</p>
-        )}
+        {scanError && <p className="mt-4 text-sm text-red">{scanError}</p>}
 
         {scanResult && (
-          <div className="mt-4 p-4 rounded-xl bg-green-50 border border-green-200">
-            {scanResult.alreadyScanned ? (
-              <p className="font-bold text-green-700">Déjà scanné — Accès déjà validé</p>
-            ) : (
-              <p className="font-bold text-green-700">✓ Entrée validée</p>
+          <div
+            className={`mt-4 p-6 rounded-xl border-2 ${
+              scanResult.status === 'success'
+                ? 'bg-green-50 border-green-300'
+                : scanResult.status === 'already_used'
+                  ? 'bg-red-50 border-red-300'
+                  : 'bg-gray-50 border-gray-300'
+            }`}
+          >
+            {scanResult.status === 'success' && (
+              <p className="text-2xl font-extrabold text-green-700 mb-2">✓ ENTRÉE VALIDÉE</p>
             )}
-            <p className="text-sm text-green-800 mt-1">
-              {scanResult.participant.first_name} {scanResult.participant.last_name} — {scanResult.participant.qr_code}
-            </p>
+            {scanResult.status === 'already_used' && (
+              <p className="text-2xl font-extrabold text-red-700 mb-2">✗ DÉJÀ UTILISÉ</p>
+            )}
+            {scanResult.status === 'unknown' && (
+              <p className="text-2xl font-extrabold text-gray-700 mb-2">❌ INCONNU</p>
+            )}
+            {scanResult.participant && (
+              <p className="text-lg font-bold text-burgundy mt-2">
+                {scanResult.participant.first_name} {scanResult.participant.last_name}
+              </p>
+            )}
+            {scanResult.status === 'already_used' && scanResult.participant.scanned_at && (
+              <p className="text-sm text-red-600 mt-1">
+                Premier passage : {new Date(scanResult.participant.scanned_at).toLocaleString('fr-FR')}
+              </p>
+            )}
           </div>
         )}
       </div>
 
-      {/* Liste des inscriptions */}
+      {/* Liste */}
       <div className="card overflow-hidden">
-        <h2 className="text-xl font-bold text-burgundy p-6 pb-0">Inscriptions ({inscriptions.length})</h2>
-        {loading ? (
-          <p className="p-6 text-burgundy/60">Chargement...</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-cream-50 border-b border-burgundy/10">
-                <tr>
-                  <th className="px-4 py-3 text-left font-bold text-burgundy">Nom</th>
-                  <th className="px-4 py-3 text-left font-bold text-burgundy">Email</th>
-                  <th className="px-4 py-3 text-left font-bold text-burgundy">Téléphone</th>
-                  <th className="px-4 py-3 text-left font-bold text-burgundy">QR Code</th>
-                  <th className="px-4 py-3 text-left font-bold text-burgundy">Scanné</th>
-                </tr>
-              </thead>
-              <tbody>
-                {inscriptions.map((insc) => (
-                  <tr key={insc.id} className="border-b border-burgundy/5 hover:bg-cream-50">
-                    <td className="px-4 py-3 font-medium text-burgundy">
-                      {insc.first_name} {insc.last_name}
-                    </td>
-                    <td className="px-4 py-3 text-burgundy/70">{insc.email}</td>
-                    <td className="px-4 py-3 text-burgundy/70">{insc.phone}</td>
-                    <td className="px-4 py-3 font-mono text-burgundy/70">{insc.qr_code}</td>
-                    <td className="px-4 py-3">
-                      {insc.scanned ? (
-                        <span className="inline-flex items-center gap-1.5 text-green-600 font-bold">
-                          <Check size={16} />
-                          {new Date(insc.scanned_at).toLocaleTimeString('fr-FR')}
-                        </span>
-                      ) : (
-                        <span className="text-burgundy/40">Non</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <div className="p-6 pb-0 flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-xl font-bold text-burgundy">Inscriptions ({filtered.length})</h2>
+          <div className="flex items-center gap-2">
+            <MagnifyingGlass size={18} className="text-burgundy/40" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Rechercher..."
+              className="field max-w-xs py-2"
+            />
           </div>
-        )}
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-cream-50 border-b border-burgundy/10">
+              <tr>
+                <th className="px-4 py-3 text-left font-bold text-burgundy">Nom</th>
+                <th className="px-4 py-3 text-left font-bold text-burgundy">Téléphone</th>
+                <th className="px-4 py-3 text-left font-bold text-burgundy">Email</th>
+                <th className="px-4 py-3 text-left font-bold text-burgundy">Code court</th>
+                <th className="px-4 py-3 text-left font-bold text-burgundy">Ami mystère</th>
+                <th className="px-4 py-3 text-left font-bold text-burgundy">Scanné</th>
+                <th className="px-4 py-3 text-left font-bold text-burgundy">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((insc) => (
+                <tr key={insc.id} className="border-b border-burgundy/5 hover:bg-cream-50">
+                  <td className="px-4 py-3 font-medium text-burgundy">
+                    {insc.first_name} {insc.last_name}
+                  </td>
+                  <td className="px-4 py-3 text-burgundy/70">{insc.phone}</td>
+                  <td className="px-4 py-3 text-burgundy/70">{insc.email}</td>
+                  <td className="px-4 py-3 font-mono text-burgundy/70">{insc.short_code}</td>
+                  <td className="px-4 py-3 text-burgundy/70">{insc.ami_mystere}</td>
+                  <td className="px-4 py-3">
+                    {insc.scanned ? (
+                      <span className="inline-flex items-center gap-1.5 text-green-600 font-bold">
+                        <Check size={16} />
+                        {new Date(insc.scanned_at).toLocaleTimeString('fr-FR')}
+                      </span>
+                    ) : (
+                      <span className="text-burgundy/40">Non</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    <button
+                      onClick={() => handleResendEmail(insc.id)}
+                      className="text-crimson hover:underline flex items-center gap-1"
+                    >
+                      <Envelope size={16} />
+                      Renvoyer
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

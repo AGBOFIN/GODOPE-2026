@@ -8,7 +8,8 @@ db.serialize(() => {
   db.run(`
     CREATE TABLE IF NOT EXISTS inscriptions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      qr_code TEXT UNIQUE NOT NULL,
+      token TEXT UNIQUE NOT NULL,
+      short_code TEXT UNIQUE NOT NULL,
       first_name TEXT NOT NULL,
       last_name TEXT NOT NULL,
       phone TEXT NOT NULL,
