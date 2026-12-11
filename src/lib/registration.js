@@ -1,11 +1,18 @@
 /**
- * Point d'entrée unique pour l'envoi d'inscription.
- * Front-only pour l'instant : simule un appel API et retourne une promesse.
- * Pour brancher un backend, remplacer le corps de cette fonction par un
- * `fetch('/api/inscriptions', { method: 'POST', body: JSON.stringify(payload) })`.
+ * Envoi l'inscription au backend Express et génère le QR code.
+ * Le backend envoie l'email avec le QR code en image.
  */
 export async function submitRegistration(payload) {
-  // Simulation réseau — à remplacer par l'appel API réel.
-  await new Promise((resolve) => setTimeout(resolve, 900));
-  return { ok: true, payload };
+  const response = await fetch('http://localhost:3001/api/inscriptions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.error || 'Erreur lors de l\'inscription');
+  }
+
+  return response.json();
 }
