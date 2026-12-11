@@ -12,8 +12,8 @@ export default function Hero() {
   const targetYear = 2026;
   const animationRef = useRef(null);
 
-  // Lettres GODOPÉ + accent (7 éléments)
-  const letters = ['G', 'O', 'D', 'O', 'P', 'E', '´'];
+  // Lettres GODOPE (6 éléments)
+  const letters = ['G', 'O', 'D', 'O', 'P', 'E'];
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -117,11 +117,7 @@ export default function Hero() {
                     transform: `translate(${node.x}px, ${node.y}px) rotate(${node.rotation}deg) scale(${node.scale})`,
                   }}
                 >
-                  {node.char === '´' ? (
-                    <span className="text-crimson text-5xl sm:text-7xl">´</span>
-                  ) : (
-                    node.char
-                  )}
+                  {node.char}
                 </span>
               ))}
             </div>
@@ -162,17 +158,7 @@ export default function Hero() {
               lettersVisible ? 'visible' : ''
             }`}
           >
-            {letters.map((ch, i) => {
-              if (i === 6) {
-                return (
-                  <span key={i} className="e-accent-container">
-                    <span className="fly-piece">E</span>
-                    <span className="e-accent fly-piece">´</span>
-                  </span>
-                );
-              }
-              return <span key={i}>{ch}</span>;
-            })}
+            {letters.map((ch, i) => <span key={i}>{ch}</span>)}
           </span>
           <span className="block font-display font-extrabold text-[clamp(2.6rem,11vw,6rem)] text-crimson leading-none tracking-tight mt-1 sm:mt-2 tabular-nums hero-year-counter">
             {String(year).padStart(4, '0')}

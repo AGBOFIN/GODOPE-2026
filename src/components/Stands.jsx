@@ -27,7 +27,7 @@ export default function Stands() {
                   className="absolute inset-0 h-full w-full object-cover"
                 />
                 <div
-                  className="absolute inset-0 bg-cream-50/20 backdrop-blur-[1px]"
+                  className="absolute inset-0 bg-cream-50/10"
                   aria-hidden="true"
                 />
                 <div

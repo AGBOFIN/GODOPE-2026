@@ -36,7 +36,7 @@ export default function AmiMystere() {
       />
       {/* Voile clair pour lisibilité */}
       <div
-        className="absolute inset-0 bg-gradient-to-b from-cream/90 via-cream/80 to-cream"
+        className="absolute inset-0 bg-gradient-to-b from-cream/70 via-cream/60 to-cream/80"
         aria-hidden="true"
       />
 

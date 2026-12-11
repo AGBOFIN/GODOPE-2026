@@ -25,7 +25,7 @@ html {
 
 body {
   background-color: var(--color-cream);
-  color: var(--color-burgundy);
+  color: var(--color-crimson);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
