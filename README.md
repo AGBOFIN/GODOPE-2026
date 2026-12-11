@@ -27,7 +27,7 @@ NODE_ENV=development
 # SMTP Configuration (Nodemailer) - À configurer en production
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=votre-email@gmail.com
+SMTP_USER=godopeofficiel@gmail.com
 SMTP_PASS=votre-mot-de-passe-app
 
 # Admin Authentication
@@ -43,6 +43,18 @@ MAX_CAPACITY=300
 # CORS (domaine de production)
 CORS_ORIGIN=http://localhost:5173
 ```
+
+### Configuration Gmail pour l'envoi d'emails
+
+Pour que les emails soient envoyés réellement par `godopeofficiel@gmail.com` :
+
+1. Allez sur votre compte Google : https://myaccount.google.com/security
+2. Activez la **vérification en 2 étapes** si ce n'est pas déjà fait
+3. Créez un **mot de passe d'application** :
+   - Allez dans "Sécurité" → "Connexion à Google" → "Mots de passe d'application"
+   - Cliquez sur "Créer" → choisissez "Autre (nom personnalisé)" → nommez-le "GODOPÉ"
+   - Google générera un mot de passe de 16 caractères (ex: `abcd efgh ijkl mnop`)
+4. Copiez ce mot de passe et collez-le dans `SMTP_PASS` dans `.env` (retirez les espaces)
 
 Pour générer le hash SHA-256 du mot de passe admin :
 ```bash
