@@ -35,15 +35,14 @@ export default function Admin() {
   }, []);
 
   const loadData = async () => {
+    const token = localStorage.getItem('adminToken');
+    const headers = { 
+      'X-CSRF-Token': csrfToken,
+      'Authorization': `Bearer ${token}`,
+    };
     const [insRes, statsRes] = await Promise.all([
-      fetch('https://godope-2026.onrender.com/api/admin/inscriptions', {
-        headers: { 'X-CSRF-Token': csrfToken },
-        credentials: 'include',
-      }),
-      fetch('https://godope-2026.onrender.com/api/admin/stats', {
-        headers: { 'X-CSRF-Token': csrfToken },
-        credentials: 'include',
-      }),
+      fetch('https://godope-2026.onrender.com/api/admin/inscriptions', { headers }),
+      fetch('https://godope-2026.onrender.com/api/admin/stats', { headers }),
     ]);
     if (insRes.ok) setInscriptions(await insRes.json());
     if (statsRes.ok) setStats(await statsRes.json());
@@ -56,11 +55,11 @@ export default function Admin() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password }),
-      credentials: 'include',
     });
     const data = await res.json();
     if (data.success) {
       setCsrfToken(data.csrfToken);
+      localStorage.setItem('adminToken', data.token);
       setLoggedIn(true);
       loadData();
     } else {
@@ -69,7 +68,12 @@ export default function Admin() {
   };
 
   const handleLogout = async () => {
-    await fetch('https://godope-2026.onrender.com/api/admin/logout', { method: 'POST', credentials: 'include' });
+    const token = localStorage.getItem('adminToken');
+    await fetch('https://godope-2026.onrender.com/api/admin/logout', { 
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` },
+    });
+    localStorage.removeItem('adminToken');
     setLoggedIn(false);
     setInscriptions([]);
     setStats(null);
@@ -115,13 +119,14 @@ export default function Admin() {
   };
 
   const handleScan = async (code) => {
+    const token = localStorage.getItem('adminToken');
     const res = await fetch('https://godope-2026.onrender.com/api/admin/scan', {
       method: 'POST',
       headers: { 
         'Content-Type': 'application/json',
         'X-CSRF-Token': csrfToken,
+        'Authorization': `Bearer ${token}`,
       },
-      credentials: 'include',
       body: JSON.stringify({ code }),
     });
     const data = await res.json();
@@ -130,20 +135,22 @@ export default function Admin() {
   };
 
   const handleResendEmail = async (id) => {
+    const token = localStorage.getItem('adminToken');
     const res = await fetch('https://godope-2026.onrender.com/api/admin/resend-email', {
       method: 'POST',
       headers: { 
         'Content-Type': 'application/json',
         'X-CSRF-Token': csrfToken,
+        'Authorization': `Bearer ${token}`,
       },
-      credentials: 'include',
       body: JSON.stringify({ id }),
     });
     if (res.ok) alert('Email renvoyé');
   };
 
   const handleExport = () => {
-    window.open('https://godope-2026.onrender.com/api/admin/export?csrf=' + csrfToken, '_blank');
+    const token = localStorage.getItem('adminToken');
+    window.open(`https://godope-2026.onrender.com/api/admin/export?csrf=${csrfToken}&token=${token}`, '_blank');
   };
 
   const filtered = inscriptions.filter(

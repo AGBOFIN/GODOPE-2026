@@ -182,8 +182,16 @@ function parseCookies(req) {
 
 // Middleware auth
 function authenticateToken(req, res) {
+  // Vérifier d'abord le cookie
   const cookies = parseCookies(req);
-  const token = cookies.token;
+  const cookieToken = cookies.token;
+  
+  // Vérifier aussi le header Authorization
+  const authHeader = req.headers['authorization'];
+  const headerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+  
+  const token = cookieToken || headerToken;
+  
   if (!token || !verifyToken(token)) {
     res.statusCode = 401;
     res.setHeader('Content-Type', 'application/json');
@@ -267,20 +275,8 @@ const server = http.createServer(async (req, res) => {
     const csrfToken = generateCSRFToken();
     csrfStore.set(csrfToken, { expires: Date.now() + CSRF_TOKEN_EXPIRY });
 
-    // Cookie sécurisé
-    const cookieOptions = [
-      `token=${token}`,
-      'HttpOnly',
-      'Path=/',
-      'Max-Age=28800',
-      'SameSite=Strict',
-    ];
-    if (NODE_ENV === 'production') {
-      cookieOptions.push('Secure');
-    }
-    res.setHeader('Set-Cookie', cookieOptions.join('; '));
-
-    res.end(JSON.stringify({ success: true, csrfToken }));
+    // Retourner le token dans le response body (pour cross-domain)
+    res.end(JSON.stringify({ success: true, token, csrfToken }));
     return;
   }
 
