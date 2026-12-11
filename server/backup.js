@@ -1,13 +1,17 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-const dbPath = path.join(__dirname, 'inscriptions.db');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const dbPath = path.join(__dirname, 'inscriptions.json');
 const backupDir = path.join(__dirname, 'backups');
 
 if (!fs.existsSync(backupDir)) fs.mkdirSync(backupDir);
 
 const timestamp = new Date().toISOString().split('T')[0].replace(/-/g, '');
-const backupPath = path.join(backupDir, `inscriptions-${timestamp}.db`);
+const backupPath = path.join(backupDir, `inscriptions-${timestamp}.json`);
 
 fs.copyFileSync(dbPath, backupPath);
 console.log(`Sauvegarde créée : ${backupPath}`);

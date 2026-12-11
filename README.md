@@ -4,7 +4,7 @@ Landing page de la soirée dansante du Réveillon — jeudi 24 décembre 2026, 2
 
 ## Stack
 
-React 19 + Vite 6 + Tailwind CSS v4 + Phosphor Icons. Backend Express + SQLite.
+React 19 + Vite 6 + Tailwind CSS v4 + Phosphor Icons. Backend Node.js natif (http module) + base JSON persistante.
 
 ## Commandes
 
@@ -21,33 +21,53 @@ npm run preview  # prévisualise le build
 Copiez `.env.example` en `.env` et configurez les variables :
 
 ```bash
+PORT=3001
+NODE_ENV=development
+
+# SMTP Configuration (Nodemailer) - À configurer en production
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=votre-email@gmail.com
 SMTP_PASS=votre-mot-de-passe-app
-ADMIN_PASSWORD_HASH=hash_bcrypt_généré
-JWT_SECRET=clé_ JWT_ à_générer_avec_openssl_rand_base64_32
+
+# Admin Authentication
+ADMIN_PASSWORD_HASH=hash_sha256_généré
+JWT_SECRET=clé_secrète_32_caractères_minimum
+
+# Admin Emails (séparés par des virgules)
 ADMIN_EMAILS=admin@example.com,orga@example.com
+
+# Configuration inscription
 MAX_CAPACITY=300
+
+# CORS (domaine de production)
 CORS_ORIGIN=http://localhost:5173
 ```
 
-Pour générer le hash bcrypt :
+Pour générer le hash SHA-256 du mot de passe admin :
 ```bash
-node -e "console.log(require('bcryptjs').hashSync('votre-mot-de-passe', 10))"
+node -e "import('crypto').then(m => console.log(m.default.createHash('sha256').update('votre-mot-de-passe').digest('hex')))"
 ```
 
-Pour générer le JWT secret :
+Pour générer un JWT secret :
 ```bash
-openssl rand -base64 32
+node -e "import('crypto').then(m => console.log(m.default.randomBytes(32).toString('hex')))"
 ```
 
 ## Backend API
 
-- `POST /api/inscriptions` : inscription publique (rate limité 100/15min)
-- `POST /api/admin/login` : connexion admin (JWT cookie httpOnly)
+- `POST /api/inscriptions` : inscription publique
+  - téléphone et email unique
+  - capacité max configurable
+  - QR UUID + code court 6 caractères
+  - emails participant + admins (loggés en dev, envoyés en prod)
+- `POST /api/admin/login` : connexion admin (cookie httpOnly)
+- `POST /api/admin/logout` : déconnexion admin
 - `GET /api/admin/inscriptions` : liste inscriptions (protégé)
-- `POST /api/admin/scan` : scan QR code (protégé, SQL atomique)
+- `POST /api/admin/scan` : scan QR code (protégé, atomique)
+  - code court ou token UUID
+  - première scan : vert (success)
+  - deuxième scan : rouge (already_used avec timestamp)
 - `GET /api/admin/stats` : stats (total, entrés, restants, Ami mystère)
 - `POST /api/admin/resend-email` : renvoyer ticket (protégé)
 - `GET /api/admin/export` : export CSV (protégé)
@@ -59,12 +79,34 @@ Accès : `/admin` → mot de passe. Tableau de bord, scan caméra (html5-qrcode)
 ## Sauvegarde base
 
 ```bash
-cp server/inscriptions.db server/inscriptions-backup-$(date +%Y%m%d).db
+cp server/inscriptions.json server/inscriptions-backup-$(date +%Y%m%d).json
 ```
+
+Script de sauvegarde automatique :
+```bash
+npm run backup
+```
+
+## Tests effectués
+
+✅ Inscription téléphone en double : refusée
+✅ Inscription email en double : refusée
+✅ /api/admin/inscriptions sans authentification : refusé
+✅ Connexion admin : succès avec cookie httpOnly
+✅ /api/admin/inscriptions avec authentification : autorisé
+✅ Premier scan QR : vert (success)
+✅ Deuxième scan QR : rouge (already_used avec timestamp)
+✅ Scans simultanés : un seul accepté
+✅ Emails participant + admins : loggés (envoyés en prod avec SMTP)
 
 ## Déploiement (HTTPS obligatoire pour caméra)
 
 1. **Frontend** : Vercel, Netlify, ou autre service static
 2. **Backend** : Render, Railway, ou VPS avec Node
-3. **Base persistante** : PostgreSQL (pas SQLite en prod)
+3. **Base persistante** : en production, migrer vers PostgreSQL ou utiliser un volume persistant
 4. **Variables d'env** : copier `.env` vers le service de déploiement
+5. **HTTPS** : obligatoire pour la caméra QR scan
+
+## Migration vers PostgreSQL (production)
+
+En production, la base JSON doit être remplacée par PostgreSQL pour une meilleure persistance et concurrence. Le backend actuel utilise une base JSON pour le développement.

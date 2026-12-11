@@ -3,3 +3,7 @@
 node_modules/
 dist/
 *.log
+
+# Base de données et sauvegardes
+server/inscriptions.json
+server/backups/
