@@ -28,7 +28,7 @@ const NODE_ENV = process.env.NODE_ENV || 'development';
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 
 // Sécurité : mode debug désactivé en production
-const DEBUG = process.env.DEBUG === 'true' || NODE_ENV === 'development';
+const DEBUG = true; // Forcé temporairement pour voir les logs email
 
 // Rate limiting (en mémoire)
 const rateLimitStore = new Map();
