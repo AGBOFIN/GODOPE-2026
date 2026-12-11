@@ -15,12 +15,12 @@
     "@fontsource-variable/plus-jakarta-sans": "^5.2.5",
     "@phosphor-icons/react": "^2.1.10",
     "html5-qrcode": "^2.3.9",
+    "nodemailer": "^10.6.6",
     "pg": "^8.13.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "@rollup/rollup-win32-x64-msvc": "^4.50.2",
     "@tailwindcss/vite": "^4.1.16",
     "@vitejs/plugin-react": "^4.6.0",
     "rollup": "^4.50.2",
