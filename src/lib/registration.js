@@ -1,8 +1,10 @@
 /**
  * Envoi l'inscription au backend sécurisé.
  */
+const API_URL = 'https://godope-2026.onrender.com';
+
 export async function submitRegistration(payload) {
-  const response = await fetch('http://localhost:3001/api/inscriptions', {
+  const response = await fetch(`${API_URL}/api/inscriptions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -20,7 +22,7 @@ export async function submitRegistration(payload) {
  * Récupère un token CSRF pour les requêtes admin
  */
 export async function getCSRFToken() {
-  const response = await fetch('http://localhost:3001/api/csrf-token');
+  const response = await fetch(`${API_URL}/api/csrf-token`);
   if (!response.ok) {
     throw new Error('Erreur lors de la récupération du token CSRF');
   }
