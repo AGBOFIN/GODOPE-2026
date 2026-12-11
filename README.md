@@ -99,6 +99,17 @@ npm run backup
 ✅ Scans simultanés : un seul accepté
 ✅ Emails participant + admins : loggés (envoyés en prod avec SMTP)
 
+## Sécurité
+
+✅ Cookies sécurisés : httpOnly, Secure (production), SameSite=Strict
+✅ Protection CSRF : token aléatoire avec expiration 30 min
+✅ Validation serveur : email, téléphone, sanitisation XSS
+✅ Rate limiting : 100 req/15min (API), 10 req/15min (auth)
+✅ Mode debug : désactivé en production
+✅ Headers sécurité : X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Referrer-Policy
+✅ Historique git : aucun secret détecté
+✅ Paquets : 0 vulnérabilité (npm audit)
+
 ## Déploiement (HTTPS obligatoire pour caméra)
 
 1. **Frontend** : Vercel, Netlify, ou autre service static

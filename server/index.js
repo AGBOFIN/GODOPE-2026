@@ -24,6 +24,77 @@ const MAX_CAPACITY = parseInt(process.env.MAX_CAPACITY || '300', 10);
 const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || '';
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret';
 const PORT = process.env.PORT || 3001;
+const NODE_ENV = process.env.NODE_ENV || 'development';
+const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
+
+// Sécurité : mode debug désactivé en production
+const DEBUG = NODE_ENV === 'development';
+
+// Rate limiting (en mémoire)
+const rateLimitStore = new Map();
+const RATE_LIMIT_WINDOW = 15 * 60 * 1000; // 15 minutes
+const RATE_LIMIT_MAX = 100; // API générale
+const RATE_LIMIT_AUTH_MAX = 10; // Authentification
+
+function checkRateLimit(key, max) {
+  const now = Date.now();
+  const record = rateLimitStore.get(key);
+
+  if (!record || now > record.expires) {
+    rateLimitStore.set(key, { count: 1, expires: now + RATE_LIMIT_WINDOW });
+    return true;
+  }
+
+  if (record.count >= max) {
+    return false;
+  }
+
+  record.count++;
+  return true;
+}
+
+// CSRF token storage
+const csrfStore = new Map();
+const CSRF_TOKEN_EXPIRY = 30 * 60 * 1000; // 30 minutes
+
+function generateCSRFToken() {
+  return crypto.randomBytes(32).toString('hex');
+}
+
+function validateCSRFToken(token) {
+  const record = csrfStore.get(token);
+  if (!record || Date.now() > record.expires) {
+    return false;
+  }
+  return true;
+}
+
+// Protection XSS : échapper les caractères dangereux
+function escapeHtml(unsafe) {
+  if (typeof unsafe !== 'string') return unsafe;
+  return unsafe
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+// Validation des données
+function validateEmail(email) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
+function validatePhone(phone) {
+  const phoneRegex = /^\+?[\d\s\-()]{8,20}$/;
+  return phoneRegex.test(phone);
+}
+
+function sanitizeString(str, maxLength = 100) {
+  if (typeof str !== 'string') return '';
+  return str.trim().slice(0, maxLength);
+}
 
 // Base de données JSON simple
 const dbPath = path.join(__dirname, 'inscriptions.json');
@@ -45,7 +116,7 @@ function saveDb() {
 
 loadDb();
 
-// Hash SHA-256 pour le développement
+// Hash SHA-256 pour le développement (remplacer par bcrypt en production)
 function hashPassword(password) {
   return crypto.createHash('sha256').update(password).digest('hex');
 }
@@ -90,11 +161,13 @@ function parseBody(req) {
   });
 }
 
-// Middleware CORS
+// Middleware CORS sécurisé
 function setCORS(res) {
-  res.setHeader('Access-Control-Allow-Origin', process.env.CORS_ORIGIN || '*');
+  res.setHeader('Access-Control-Allow-Origin', CORS_ORIGIN);
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-CSRF-Token');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Max-Age', '86400');
 }
 
 // Middleware cookie parsing
@@ -120,6 +193,32 @@ function authenticateToken(req, res) {
   return true;
 }
 
+// Middleware CSRF protection
+function validateCSRF(req, res) {
+  const csrfToken = req.headers['x-csrf-token'];
+  if (!csrfToken || !validateCSRFToken(csrfToken)) {
+    res.statusCode = 403;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ error: 'Token CSRF invalide ou expiré' }));
+    return false;
+  }
+  return true;
+}
+
+// Rate limiting middleware
+function applyRateLimit(req, res, max) {
+  const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
+  const key = `${ip}:${req.method}:${req.url}`;
+  if (!checkRateLimit(key, max)) {
+    res.statusCode = 429;
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Retry-After', '900');
+    res.end(JSON.stringify({ error: 'Trop de requêtes, réessayez plus tard' }));
+    return false;
+  }
+  return true;
+}
+
 // Server
 const server = http.createServer(async (req, res) => {
   setCORS(res);
@@ -134,9 +233,23 @@ const server = http.createServer(async (req, res) => {
   const pathname = url.pathname;
 
   res.setHeader('Content-Type', 'application/json');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+  // GET /api/csrf-token (public)
+  if (pathname === '/api/csrf-token' && req.method === 'GET') {
+    const token = generateCSRFToken();
+    csrfStore.set(token, { expires: Date.now() + CSRF_TOKEN_EXPIRY });
+    res.end(JSON.stringify({ csrfToken: token }));
+    return;
+  }
 
   // POST /api/admin/login
   if (pathname === '/api/admin/login' && req.method === 'POST') {
+    if (!applyRateLimit(req, res, RATE_LIMIT_AUTH_MAX)) return;
+
     const body = await parseBody(req);
     const { password } = body;
     if (!ADMIN_PASSWORD_HASH) {
@@ -151,26 +264,45 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const token = generateToken();
-    res.setHeader('Set-Cookie', `token=${token}; HttpOnly; Path=/; Max-Age=28800; SameSite=Strict`);
-    res.end(JSON.stringify({ success: true }));
+    const csrfToken = generateCSRFToken();
+    csrfStore.set(csrfToken, { expires: Date.now() + CSRF_TOKEN_EXPIRY });
+
+    // Cookie sécurisé
+    const cookieOptions = [
+      `token=${token}`,
+      'HttpOnly',
+      'Path=/',
+      'Max-Age=28800',
+      'SameSite=Strict',
+    ];
+    if (NODE_ENV === 'production') {
+      cookieOptions.push('Secure');
+    }
+    res.setHeader('Set-Cookie', cookieOptions.join('; '));
+
+    res.end(JSON.stringify({ success: true, csrfToken }));
     return;
   }
 
   // POST /api/admin/logout
   if (pathname === '/api/admin/logout' && req.method === 'POST') {
-    res.setHeader('Set-Cookie', 'token=; HttpOnly; Path=/; Max-Age=0');
+    if (!authenticateToken(req, res)) return;
+    res.setHeader('Set-Cookie', 'token=; HttpOnly; Path=/; Max-Age=0; SameSite=Strict');
     res.end(JSON.stringify({ success: true }));
     return;
   }
 
   // POST /api/inscriptions
   if (pathname === '/api/inscriptions' && req.method === 'POST') {
+    if (!applyRateLimit(req, res, RATE_LIMIT_MAX)) return;
+
     const body = await parseBody(req);
     const {
       firstName, lastName, phone, email, quartier, ageRange, amiMystere,
       amiColor, amiDrink, amiMusic, amiHobbies, amiGiftIdea, babyfoot, playstation, consent,
     } = body;
 
+    // Validation serveur
     if (!consent) {
       res.statusCode = 400;
       res.end(JSON.stringify({ error: 'Consent requis' }));
@@ -179,6 +311,27 @@ const server = http.createServer(async (req, res) => {
     if (!firstName || !lastName || !phone || !email || !ageRange) {
       res.statusCode = 400;
       res.end(JSON.stringify({ error: 'Champs obligatoires manquants' }));
+      return;
+    }
+
+    // Sanitisation et validation
+    const sanitizedFirstName = sanitizeString(firstName, 50);
+    const sanitizedLastName = sanitizeString(lastName, 50);
+    const sanitizedQuartier = quartier ? sanitizeString(quartier, 100) : null;
+    const sanitizedAmiColor = amiColor ? sanitizeString(amiColor, 50) : null;
+    const sanitizedAmiDrink = amiDrink ? sanitizeString(amiDrink, 50) : null;
+    const sanitizedAmiMusic = amiMusic ? sanitizeString(amiMusic, 50) : null;
+    const sanitizedAmiHobbies = amiHobbies ? sanitizeString(amiHobbies, 200) : null;
+    const sanitizedAmiGiftIdea = amiGiftIdea ? sanitizeString(amiGiftIdea, 200) : null;
+
+    if (!validateEmail(email)) {
+      res.statusCode = 400;
+      res.end(JSON.stringify({ error: 'Email invalide' }));
+      return;
+    }
+    if (!validatePhone(phone)) {
+      res.statusCode = 400;
+      res.end(JSON.stringify({ error: 'Téléphone invalide' }));
       return;
     }
 
@@ -215,18 +368,18 @@ const server = http.createServer(async (req, res) => {
       id: db.inscriptions.length + 1,
       token,
       short_code: shortCode,
-      first_name: firstName,
-      last_name: lastName,
+      first_name: sanitizedFirstName,
+      last_name: sanitizedLastName,
       phone: phoneClean,
       email: emailClean,
-      quartier: quartier || null,
+      quartier: sanitizedQuartier,
       age_range: ageRange,
       ami_mystere: amiMystere,
-      ami_color: amiColor || null,
-      ami_drink: amiDrink || null,
-      ami_music: amiMusic || null,
-      ami_hobbies: amiHobbies || null,
-      ami_gift_idea: amiGiftIdea || null,
+      ami_color: sanitizedAmiColor,
+      ami_drink: sanitizedAmiDrink,
+      ami_music: sanitizedAmiMusic,
+      ami_hobbies: sanitizedAmiHobbies,
+      ami_gift_idea: sanitizedAmiGiftIdea,
       babyfoot: babyfoot ? 1 : 0,
       playstation: playstation ? 1 : 0,
       consent: consent ? 1 : 0,
@@ -238,8 +391,10 @@ const server = http.createServer(async (req, res) => {
     db.inscriptions.push(newRegistration);
     saveDb();
 
-    console.log('[EMAIL PARTICIPANT]', { to: email, shortCode, token });
-    console.log('[EMAIL ADMIN]', { to: ADMIN_EMAILS, participant: newRegistration });
+    if (DEBUG) {
+      console.log('[EMAIL PARTICIPANT]', { to: email, shortCode, token });
+      console.log('[EMAIL ADMIN]', { to: ADMIN_EMAILS, participant: newRegistration });
+    }
 
     res.end(JSON.stringify({ success: true, shortCode }));
     return;
@@ -248,6 +403,7 @@ const server = http.createServer(async (req, res) => {
   // GET /api/admin/inscriptions
   if (pathname === '/api/admin/inscriptions' && req.method === 'GET') {
     if (!authenticateToken(req, res)) return;
+    if (!validateCSRF(req, res)) return;
     loadDb();
     res.end(JSON.stringify(db.inscriptions));
     return;
@@ -256,6 +412,8 @@ const server = http.createServer(async (req, res) => {
   // POST /api/admin/scan
   if (pathname === '/api/admin/scan' && req.method === 'POST') {
     if (!authenticateToken(req, res)) return;
+    if (!validateCSRF(req, res)) return;
+
     const body = await parseBody(req);
     const { code } = body;
     if (!code) {
@@ -264,9 +422,12 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // Sanitisation du code
+    const sanitizedCode = sanitizeString(code, 100);
+
     loadDb();
     const index = db.inscriptions.findIndex(
-      r => r.short_code === code || r.token === code
+      r => r.short_code === sanitizedCode || r.token === sanitizedCode
     );
 
     if (index === -1) {
@@ -293,6 +454,7 @@ const server = http.createServer(async (req, res) => {
   // GET /api/admin/stats
   if (pathname === '/api/admin/stats' && req.method === 'GET') {
     if (!authenticateToken(req, res)) return;
+    if (!validateCSRF(req, res)) return;
     loadDb();
     const total = db.inscriptions.length;
     const scanned = db.inscriptions.filter(r => r.scanned).length;
@@ -309,8 +471,16 @@ const server = http.createServer(async (req, res) => {
   // POST /api/admin/resend-email
   if (pathname === '/api/admin/resend-email' && req.method === 'POST') {
     if (!authenticateToken(req, res)) return;
+    if (!validateCSRF(req, res)) return;
+
     const body = await parseBody(req);
     const { id } = body;
+    if (!id || typeof id !== 'number') {
+      res.statusCode = 400;
+      res.end(JSON.stringify({ error: 'ID invalide' }));
+      return;
+    }
+
     loadDb();
     const row = db.inscriptions.find(r => r.id === id);
     if (!row) {
@@ -319,7 +489,9 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    console.log('[EMAIL RENVOI]', { to: row.email, shortCode: row.short_code });
+    if (DEBUG) {
+      console.log('[EMAIL RENVOI]', { to: row.email, shortCode: row.short_code });
+    }
     res.end(JSON.stringify({ success: true }));
     return;
   }
@@ -327,6 +499,14 @@ const server = http.createServer(async (req, res) => {
   // GET /api/admin/export
   if (pathname === '/api/admin/export' && req.method === 'GET') {
     if (!authenticateToken(req, res)) return;
+    // CSRF token via query parameter for download
+    const csrfToken = url.searchParams.get('csrf');
+    if (!csrfToken || !validateCSRFToken(csrfToken)) {
+      res.statusCode = 403;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ error: 'Token CSRF invalide ou expiré' }));
+      return;
+    }
     loadDb();
     const rows = [...db.inscriptions].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     const headers = ['ID', 'Code court', 'Prénom', 'Nom', 'Téléphone', 'Email', 'Quartier', 'Tranche d\'âge', 'Ami mystère', 'Couleur', 'Boisson', 'Musique', 'Loisirs', 'Cadeau', 'Babyfoot', 'PlayStation', 'Scanné', 'Scanné à', 'Créé'];
@@ -352,4 +532,6 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`Serveur sécurisé démarré sur http://localhost:${PORT}`);
+  console.log(`Mode: ${NODE_ENV}`);
+  console.log(`Debug: ${DEBUG ? 'ON' : 'OFF'}`);
 });

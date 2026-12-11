@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Check, X, Camera, MagnifyingGlass, Download, ArrowsClockwise, Envelope } from './icons.jsx';
+import { getCSRFToken } from '../lib/registration.js';
 
 export default function Admin() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -13,6 +14,7 @@ export default function Admin() {
   const [scanError, setScanError] = useState(null);
   const [isScanning, setIsScanning] = useState(false);
   const [manualCode, setManualCode] = useState('');
+  const [csrfToken, setCsrfToken] = useState(null);
   const scanRef = useRef(null);
 
   useEffect(() => {
@@ -32,8 +34,14 @@ export default function Admin() {
 
   const loadData = async () => {
     const [insRes, statsRes] = await Promise.all([
-      fetch('http://localhost:3001/api/admin/inscriptions'),
-      fetch('http://localhost:3001/api/admin/stats'),
+      fetch('http://localhost:3001/api/admin/inscriptions', {
+        headers: { 'X-CSRF-Token': csrfToken },
+        credentials: 'include',
+      }),
+      fetch('http://localhost:3001/api/admin/stats', {
+        headers: { 'X-CSRF-Token': csrfToken },
+        credentials: 'include',
+      }),
     ]);
     if (insRes.ok) setInscriptions(await insRes.json());
     if (statsRes.ok) setStats(await statsRes.json());
@@ -50,6 +58,7 @@ export default function Admin() {
     });
     const data = await res.json();
     if (data.success) {
+      setCsrfToken(data.csrfToken);
       setLoggedIn(true);
       loadData();
     } else {
@@ -106,7 +115,10 @@ export default function Admin() {
   const handleScan = async (code) => {
     const res = await fetch('http://localhost:3001/api/admin/scan', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': csrfToken,
+      },
       credentials: 'include',
       body: JSON.stringify({ code }),
     });
@@ -118,7 +130,10 @@ export default function Admin() {
   const handleResendEmail = async (id) => {
     const res = await fetch('http://localhost:3001/api/admin/resend-email', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': csrfToken,
+      },
       credentials: 'include',
       body: JSON.stringify({ id }),
     });
@@ -126,7 +141,7 @@ export default function Admin() {
   };
 
   const handleExport = () => {
-    window.open('http://localhost:3001/api/admin/export', '_blank');
+    window.open('http://localhost:3001/api/admin/export?csrf=' + csrfToken, '_blank');
   };
 
   const filtered = inscriptions.filter(
