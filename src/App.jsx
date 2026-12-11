@@ -9,7 +9,7 @@ import Footer from './components/Footer.jsx';
 import Admin from './components/Admin.jsx';
 
 export default function App() {
-  const isAdmin = window.location.pathname === '/admin';
+  const isAdmin = window.location.hash === '#/admin';
   if (isAdmin) return <Admin />;
 
   return (
