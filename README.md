@@ -122,14 +122,60 @@ npm run backup
 ✅ Historique git : aucun secret détecté
 ✅ Paquets : 0 vulnérabilité (npm audit)
 
-## Déploiement (HTTPS obligatoire pour caméra)
+## Déploiement Production
 
-1. **Frontend** : Vercel, Netlify, ou autre service static
-2. **Backend** : Render, Railway, ou VPS avec Node
-3. **Base persistante** : en production, migrer vers PostgreSQL ou utiliser un volume persistant
-4. **Variables d'env** : copier `.env` vers le service de déploiement
-5. **HTTPS** : obligatoire pour la caméra QR scan
+### 1. Prérequis
+
+- Compte Gmail avec mot de passe d'application configuré
+- Compte Render ou Railway (pour le backend)
+- Compte Vercel ou Netlify (pour le frontend)
+- Base de données PostgreSQL (Render PostgreSQL recommandé)
+
+### 2. Déploiement Frontend (Vercel)
+
+1. Connectez votre compte GitHub à Vercel
+2. Importez le dépôt `AGBOFIN/GODOPE-2026`
+3. Configurez les variables d'environnement (si nécessaire)
+4. Déployez
+
+### 3. Déploiement Backend (Render)
+
+1. Créez un nouveau Web Service sur Render
+2. Connectez le dépôt GitHub
+3. Build Command: `npm install`
+4. Start Command: `node server/index.js`
+5. Variables d'environnement :
+   ```
+   PORT=3001
+   NODE_ENV=production
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USER=godopeofficiel@gmail.com
+   SMTP_PASS=votre-mot-de-passe-app
+   ADMIN_PASSWORD_HASH=hash_sha256_généré
+   JWT_SECRET=clé_secrète_32_caractères
+   ADMIN_EMAILS=admin@example.com,orga@example.com
+   MAX_CAPACITY=300
+   CORS_ORIGIN=https://votre-domaine.vercel.app
+   DATABASE_URL=postgresql://...
+   ```
+6. Ajoutez une base de données PostgreSQL (render.yaml)
+7. Déployez
+
+### 4. Migration PostgreSQL
+
+La base JSON actuelle est pour le développement. En production :
+
+1. Le fichier `server/database-postgres.js` contient le schéma PostgreSQL
+2. Remplacez les appels db dans `server/index.js` par des requêtes pool.query
+3. Utilisez des transactions pour les opérations atomiques (scan)
+4. Configurez `DATABASE_URL` dans Render
+
+### 5. HTTPS
+
+Render fournit automatiquement HTTPS. Vercel aussi.
+La caméra QR scan nécessite HTTPS obligatoirement.
 
 ## Migration vers PostgreSQL (production)
 
-En production, la base JSON doit être remplacée par PostgreSQL pour une meilleure persistance et concurrence. Le backend actuel utilise une base JSON pour le développement.
+En production, la base JSON doit être remplacée par PostgreSQL pour une meilleure persistance et concurrence. Le fichier `server/database-postgres.js` contient le schéma complet avec index pour les requêtes optimales.
