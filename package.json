@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "echo 'Backend: pas de build nécessaire' && exit 0",
-    "build:frontend": "vite build",
+    "build": "vite build",
     "preview": "vite preview",
     "server": "node server/index.js",
     "backup": "node server/backup.js"
